@@ -13,6 +13,9 @@ struct ASMGeneratorData
     size_t next_if_ind;
     size_t next_while_ind;
     int depth; // int для формата fprintf'a
+    int curr_func_id;
+    struct Name curr_func_name;
+    int curr_func_arg_id; // -1 если аргументов нет
 };
 
 int generate_asm_file(const char *asm_file_name, struct BinTree *ast, struct NamesTable *names_table);

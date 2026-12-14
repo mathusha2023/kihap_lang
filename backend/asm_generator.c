@@ -79,12 +79,15 @@ int generate_func_asm(struct ASMGeneratorData *data, Node *node)
 
     Node *header = node->left;
 
+    data->curr_func_id = header->left->unique_id;
+    data->curr_func_name = get_name_by_id(data->names_table, header->left->data);
+    data->curr_func_arg_id = header->right ? header->right->unique_id : -1;
+
     fprintf(data->file, ":func%d ; %s\n", header->left->unique_id,
             get_name_by_id(data->names_table, header->left->data).name);
 
     if (header->right)
     {
-        fprintf(data->file, "    PUSH AX\n");
         fprintf(data->file, "    POP [%d] ; func variable %s\n",
                 header->right->unique_id,
                 get_name_by_id(data->names_table, header->right->data).name);
@@ -93,9 +96,12 @@ int generate_func_asm(struct ASMGeneratorData *data, Node *node)
     generate_block_body(data, node->right);
     data->depth++; // увеличение для базового ретерна на том же уровне что и тело функции
 
-    fprintf(data->file, "\n%*.sPUSH 0 ; auto-ret with default value 0\n", OFFSET);
-    fprintf(data->file, "%*.sPOP AX ; auto-ret with default value 0\n", OFFSET);
-    fprintf(data->file, "%*.sRET ; auto-ret with default value 0\n\n", OFFSET);
+    fprintf(data->file, "\n%*.sPUSH 0 ; func %s auto-ret with default value 0\n",
+            OFFSET, data->curr_func_name.name);
+    fprintf(data->file, "%*.sPOP AX ; func %s auto-ret with default value 0\n",
+            OFFSET, data->curr_func_name.name);
+    fprintf(data->file, "%*.sRET ; func %s auto-ret with default value 0\n\n",
+            OFFSET, data->curr_func_name.name);
     data->depth--;
 
     return header->left->unique_id;
@@ -204,22 +210,33 @@ void generate_op(struct ASMGeneratorData *data, Node *node)
 
         case NODE_RET:
             if (!node->left) // по умолчанию функции возвращают 0
-                fprintf(data->file, "%*.sPUSH 0\n", OFFSET);
+                fprintf(data->file, "%*.sPUSH 0 ; default func %s return value\n",
+                        OFFSET, data->curr_func_name.name);
             else
                 generate_op(data, node->left);
 
             fprintf(data->file, "%*.sPOP AX\n", OFFSET);
-            fprintf(data->file, "%*.sRET\n", OFFSET);
+            fprintf(data->file, "%*.sRET ; function %s\n", OFFSET, data->curr_func_name.name);
             break;
 
         case NODE_CALL:
-            if (node->right)
+
+            if (data->curr_func_arg_id >= 0)
+                fprintf(data->file,
+                        "\n%*.sPUSH [%d] ; save function arg %s to stack for recursion working\n\n",
+                        OFFSET, data->curr_func_arg_id, get_name_by_id(data->names_table, data->curr_func_arg_id).name);
+
+            if (node->right) // если есть аргумент пушим его в стэк
             {
                 generate_op(data, node->right);
-                fprintf(data->file, "%*.sPOP AX\n", OFFSET);
             }
             fprintf(data->file, "%*.sCALL :func%d ; %s\n", OFFSET,
                     node->left->unique_id, get_name_by_id(data->names_table, node->left->data).name);
+
+            if (data->curr_func_arg_id >= 0)
+                fprintf(data->file, "\n%*.sPOP [%d] ; popping saved function arg %s\n\n",
+                        OFFSET, data->curr_func_arg_id, get_name_by_id(data->names_table, data->curr_func_arg_id).name);
+
             fprintf(data->file, "%*.sPUSH AX\n", OFFSET);
             break;
 
