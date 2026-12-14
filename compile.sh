@@ -1,7 +1,10 @@
 cd ./frontend
 ./build.sh
 ./frontend 
-cd ..
-cd ./backend
+
+cd ../backend
 ./build.sh
 ./backend 
+
+cd ..
+./assemble.sh

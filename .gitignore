@@ -7,3 +7,6 @@ backend/backend
 input.tkd
 output.ast
 assembler.txt
+assembler/
+vm/
+res.baa

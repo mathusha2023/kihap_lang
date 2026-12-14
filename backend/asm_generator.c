@@ -65,7 +65,8 @@ int generate_asm_by_root(struct ASMGeneratorData *data, Node *node)
         node = node->right;
     }
     rewind(data->file);
-    fprintf(data->file, "JMP :func%d ; JMP to main func", last_func_id);
+    fprintf(data->file, "CALL :func%d ; CALL main func\n", last_func_id);
+    fprintf(data->file, "HLT ; End programm");
     return 0;
 }
 
@@ -180,7 +181,8 @@ void generate_op(struct ASMGeneratorData *data, Node *node)
 
         case NODE_INPUT:
             fprintf(data->file, "%*.sIN\n", OFFSET);
-            generate_op(data, node->left);
+            fprintf(data->file, "%*.sPOP [%d] ; %s\n", OFFSET, node->left->unique_id,
+                    get_name_by_id(data->names_table, node->left->data).name);
             break;
 
         case NODE_OUTPUT:
