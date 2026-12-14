@@ -4,6 +4,7 @@
 static void *buffer = NULL;
 static void *p = NULL;
 static size_t allocation_size = 0;
+const static size_t ALIGNMENT = 8;
 
 int init_allocator(void)
 {
@@ -23,9 +24,9 @@ void *allocate(size_t size)
 
     if ((size_t)p + size < (size_t)buffer + allocation_size)
     {
-        void *res = p;
-        p = (void *)((size_t)p + size);
-        return res;
+        size_t res = (size_t)p + ALIGNMENT - (size_t)p % ALIGNMENT;
+        p = (void *)(res + size);
+        return (void *)res;
     }
 
     size_t offset = (size_t)p - (size_t)buffer;

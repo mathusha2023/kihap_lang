@@ -6,6 +6,7 @@
 #include "bin_tree.h"
 #include "files.h"
 #include "my_string.h"
+#include "asm_generator.h"
 
 int run_compiler_backend(const char *input_filename, const char *output_filename)
 {
@@ -35,5 +36,9 @@ int run_compiler_backend(const char *input_filename, const char *output_filename
     tree.n_nodes = count_nodes(ast);
 
     tree_dump(&tree, &names_table);
-    return 0;
+
+    res = generate_asm_file(output_filename, &tree, &names_table);
+    FLOG("End generate asm");
+
+    return res;
 }

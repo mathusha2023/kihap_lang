@@ -400,7 +400,6 @@ Node *ret(struct ParserData *data)
     data->index++;
 
     Node *expr_node = expression(data);
-    check_error(expr_node);
 
     op_node->left = expr_node;
     return op_node;
