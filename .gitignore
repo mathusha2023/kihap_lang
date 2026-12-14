@@ -1,5 +1,6 @@
 *.dsym
 log
+.VSCodeCounter
 .vscode
 frontend/frontend
 backend/backend

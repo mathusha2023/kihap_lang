@@ -67,5 +67,7 @@ int read_file_to_string(const char *filename, String *string)
     String new_string = {.p = buffer, .length = curr + 1};
     *string = new_string;
 
+    fclose(file);
+
     return 0;
 }

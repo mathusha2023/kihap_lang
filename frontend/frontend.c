@@ -91,7 +91,7 @@ int dump_ast_to_file(const char *filename,
         return 1;
     }
 
-    fprintf(file, "AST file, check format on https://github.com/mathusha2023/kihap_lang\n\n");
+    fprintf(file, "### AST file, check format on https://github.com/mathusha2023/kihap_lang\n\n");
     fprintf(file, "(NAMES\n");
     for (size_t i = 0; i < names_table->length; i++)
     {
@@ -101,6 +101,9 @@ int dump_ast_to_file(const char *filename,
     fprintf(file, ")\n\n");
 
     dump_node_to_file(file, ast->root);
+    fprintf(file, "$");
+
+    fclose(file);
     return 0;
 }
 

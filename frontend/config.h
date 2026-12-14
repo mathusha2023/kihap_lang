@@ -23,10 +23,10 @@ const char DOT_FILE_NAME[] = "log/generated_graph.dot";
 const char LOGFILE_NAME[] = "log/log.html";
 const char LOG_DIRECTORY[] = "log";
 const char GRAPH_DIRECTORY[] = "log";
-const char PROGRAM_NAME[] = "kihap_lang";
+const char PROGRAM_NAME[] = "kihap_lang (frontend)";
 
-const char DEFAULT_INPUT_FILE_NAME[] = "input.tkd";
-const char DEFAULT_OUTPUT_FILE_NAME[] = "output.ast";
+const char DEFAULT_INPUT_FILE_NAME[] = "../input.tkd";
+const char DEFAULT_OUTPUT_FILE_NAME[] = "../output.ast";
 
 const size_t MAX_FILENAME_LENGTH = 100;
 const size_t MAX_SYS_COMMAND_LENGTH = 200;
