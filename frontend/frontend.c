@@ -69,8 +69,7 @@ int run_compiler_frontend(const char *input_filename, const char *output_file_na
         return 1;
     }
 
-    // AST освобождается в main с помощью free_all()
-    free_names_table(&names_table);
+    // AST и таблица имен освобождается в main с помощью free_all()
     free_ptr(tokens);
 
     return 0;

@@ -5,9 +5,9 @@
 #include <stdint.h>
 #include "my_string.h"
 
-const size_t KEYWORDS_COUNT = 23;
+const size_t OPS_KEYWORDS_COUNT = 23;
 
-static const char *LEXER_OPS_KEYWORDS[KEYWORDS_COUNT] = {
+static const char *LEXER_OPS_KEYWORDS[OPS_KEYWORDS_COUNT] = {
     "сурёнсэн",           // var x
     "соги",               // x = 10
     "ап-чаги",            // +
@@ -33,17 +33,36 @@ static const char *LEXER_OPS_KEYWORDS[KEYWORDS_COUNT] = {
     "кюнэ",               // printf
 };
 
-#define GENERATE_OPS_KEYWORDS_LENGTH_ARR()                                    \
-    {                                                                         \
-        static int was_kwl_arr_inited = 0;                                    \
-        if (!was_kwl_arr_inited)                                              \
-        {                                                                     \
-            for (size_t i = 0; i < KEYWORDS_COUNT; i++)                       \
-            {                                                                 \
-                LEXER_OPS_KEYWORDS_LENGTH[i] = strlen(LEXER_OPS_KEYWORDS[i]); \
-            }                                                                 \
-            was_kwl_arr_inited = 1;                                           \
-        }                                                                     \
+const size_t NUMS_KEYWORDS_COUNT = 10;
+
+static const char *LEXER_NUMS_KEYWORDS[NUMS_KEYWORDS_COUNT] = {
+    "хана",
+    "туль",
+    "сэт",
+    "нэт",
+    "тасот",
+    "ёсот",
+    "ильгоп",
+    "ёдоль",
+    "ахоп",
+    "ёль",
+};
+
+#define GENERATE_KEYWORDS_LENGTH_ARR()                                          \
+    {                                                                           \
+        static int was_kwl_arr_inited = 0;                                      \
+        if (!was_kwl_arr_inited)                                                \
+        {                                                                       \
+            for (size_t i = 0; i < OPS_KEYWORDS_COUNT; i++)                     \
+            {                                                                   \
+                LEXER_OPS_KEYWORDS_LENGTH[i] = strlen(LEXER_OPS_KEYWORDS[i]);   \
+            }                                                                   \
+            for (size_t i = 0; i < NUMS_KEYWORDS_COUNT; i++)                    \
+            {                                                                   \
+                LEXER_NUMS_KEYWORDS_LENGTH[i] = strlen(LEXER_NUMS_KEYWORDS[i]); \
+            }                                                                   \
+            was_kwl_arr_inited = 1;                                             \
+        }                                                                       \
     }
 
 const char OPS_DEVIDER = ';';
@@ -131,12 +150,14 @@ enum LexerErrorTypes
 {
     LE_OK,
     LE_UNDEFINED_SYMB,
+    LE_UNDEFINED_OP,
     LE_MEMORY_ALLOCATION_ERROR,
 };
 
 static const char *STR_LEXER_ERRORS[] = {
     "LE_OK",
     "LE_UNDEFINED_SYMB",
+    "LE_UNDEFINED_OP",
     "LE_MEMORY_ALLOCATION_ERROR",
 };
 
@@ -167,6 +188,19 @@ struct NamesTable
     size_t length;
 };
 
+struct LexerData
+{
+    char *str;
+    size_t length;
+    struct String *string;
+    struct Token *tokens_arr;
+    size_t tokens_count;
+    struct NamesTable *names_table;
+    size_t ind;
+    unsigned line;
+    unsigned line_pos;
+};
+
 const size_t MAX_TOKENS_COUNT = 10000;
 const size_t MAX_NAMES_COUNT = 500;
 
@@ -176,10 +210,9 @@ struct Token *get_tokens(struct String *file_string, struct NamesTable *names_ta
                          struct LexerError *error);
 
 struct Name get_name_by_id(struct NamesTable *names_table, int id);
-void free_names_table(struct NamesTable *symb_table);
 
-void dump_tokens(struct Token *tokens, size_t count, struct NamesTable *names_table);
-void dump_token(struct Token *token, struct NamesTable *names_table);
+void dump_tokens(struct LexerData *data);
+void dump_token(struct LexerData *data, size_t index);
 
 const char *get_str_operator(enum LexerOperators op);
 const char *get_str_token_type(struct Token *token);

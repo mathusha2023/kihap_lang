@@ -10,141 +10,123 @@
 #include "files.h"
 #include "my_string.h"
 
-static void skip_spaces(struct String *string, size_t *ind, unsigned *line, unsigned *line_pos);
-static void skip_comment(struct String *string, size_t *ind, unsigned *line, unsigned *line_pos);
-static void skip_fignya(struct String *string, size_t *ind, unsigned *line, unsigned *line_pos);
-static enum LexerErrorTypes handle_keyword(struct String *string, size_t *ind,
-                                           struct NamesTable *symb_table,
-                                           struct Token *token, unsigned *line, unsigned *line_pos);
+static void skip_spaces(struct LexerData *data);
+static void skip_comment(struct LexerData *data);
+static void skip_fignya(struct LexerData *data);
+static int handle_number(struct LexerData *data);
+static void add_op_token(struct LexerData *data, enum LexerOperators op_type);
+static enum LexerErrorTypes handle_keyword(struct LexerData *data);
+static enum LexerErrorTypes handle_operator(struct LexerData *data, struct Token *token, size_t start_ind, size_t kw_length);
 static uint32_t next_utf8(struct String *string, size_t *ind);
 static int check_utf8_char(uint32_t c);
-static int get_variable_id(const char *s, struct NamesTable *symb_table);
-
-#define handle_number()                             \
-    {                                               \
-        size_t old_ind = ind;                       \
-        int res = string_to_num(file_string, &ind); \
-        if (ind != old_ind)                         \
-        {                                           \
-            token = (struct Token){                 \
-                .token_type = TT_NUM,               \
-                .data = res,                        \
-                .line = line,                       \
-                .pos = line_pos,                    \
-            };                                      \
-            tokens_arr[(*count)++] = token;         \
-            FLOG("NUM: %d", res);                   \
-            line_pos += ind - old_ind;              \
-            continue;                               \
-        }                                           \
-    }
-
-#define add_op_token(op_type)                      \
-    {                                              \
-        token = (struct Token){                    \
-            .token_type = TT_OP,                   \
-            .data = op_type,                       \
-            .line = line,                          \
-            .pos = line_pos,                       \
-        };                                         \
-        tokens_arr[(*count)++] = token;            \
-        FLOG("OP: %s", get_str_operator(op_type)); \
-        ind++;                                     \
-        line_pos++;                                \
-    }
+static int get_variable_id(const char *s, struct NamesTable *names_table);
 
 struct Token *get_tokens(struct String *file_string, struct NamesTable *names_table, size_t *count, struct LexerError *error)
 {
     assert(file_string);
+    assert(file_string->p);
     assert(names_table);
     assert(count);
     assert(error);
 
     struct Token tokens_arr[MAX_TOKENS_COUNT] = {};
-    *count = 0;
+    struct LexerData data = {
+        .str = file_string->p,
+        .length = file_string->length,
+        .string = file_string,
+        .tokens_arr = tokens_arr,
+        .tokens_count = 0,
+        .names_table = names_table,
+        .ind = 0,
+        .line = 1,
+        .line_pos = 1,
+    };
 
-    struct Token token = {};
-
-    size_t ind = 0;
-    unsigned line = 1, line_pos = 1;
-    while (ind < file_string->length)
+    while (data.ind < data.length)
     {
-        skip_fignya(file_string, &ind, &line, &line_pos);
-        if (ind == file_string->length)
+        skip_fignya(&data);
+        if (data.ind == data.length)
             break;
 
-        handle_number();
+        if (handle_number(&data))
+            continue;
 
-        switch (file_string->p[ind])
+        switch (data.str[data.ind])
         {
         case OPS_DEVIDER:
-            add_op_token(OP_DEVIDER);
+            add_op_token(&data, OP_DEVIDER);
             break;
         case ARGS_DEVIDER:
-            add_op_token(OP_ARGS_DEVIDER);
+            add_op_token(&data, OP_ARGS_DEVIDER);
             break;
         case LEFT_BRACKET:
-            add_op_token(OP_LEFT_BRACKET);
+            add_op_token(&data, OP_LEFT_BRACKET);
             break;
         case RIGHT_BRACKET:
-            add_op_token(OP_RIGHT_BRACKET);
+            add_op_token(&data, OP_RIGHT_BRACKET);
             break;
         default:
         {
-            enum LexerErrorTypes error_type =
-                handle_keyword(file_string, &ind, names_table, &token, &line, &line_pos);
+            enum LexerErrorTypes error_type = handle_keyword(&data);
+
             if (error_type != LE_OK)
             {
-                LOG("Error while parsing at line %u, pos %u", line, line_pos);
+                LOG("Error while parsing at line %u, pos %u", data.line, data.line_pos);
                 error->error_type = error_type;
-                error->line = line;
-                error->pos = line_pos;
+                error->line = data.line;
+                error->pos = data.line_pos;
                 return NULL;
             }
-            tokens_arr[(*count)++] = token;
         }
         }
     }
 
-    token.token_type = TT_OP;
-    token.data = (int)OP_END;
-    token.line = line;
-    token.pos = ++line_pos;
-    tokens_arr[(*count)++] = token;
+    struct Token end_token = {
+        .token_type = TT_OP,
+        .data = (int)OP_END,
+        .line = data.line,
+        .pos = ++data.line_pos,
+    };
+    data.tokens_arr[data.tokens_count++] = end_token;
 
-    dump_tokens(tokens_arr, *count, names_table);
+    dump_tokens(&data);
 
-    struct Token *p = (struct Token *)calloc(*count, sizeof(struct Token));
+    struct Token *p = (struct Token *)calloc(data.tokens_count, sizeof(struct Token));
     if (!p)
     {
         LOG("ERROR while allocating memory for tokens array!!!");
         error->error_type = LE_MEMORY_ALLOCATION_ERROR;
         return NULL;
     }
+    *count = data.tokens_count;
 
-    return (struct Token *)memcpy(p, tokens_arr, sizeof(struct Token) * *count);
+    return (struct Token *)memcpy(p, tokens_arr, sizeof(struct Token) * data.tokens_count);
 }
 
-void dump_tokens(struct Token *tokens, size_t count, struct NamesTable *names_table)
+void dump_tokens(struct LexerData *data)
 {
-    assert(tokens);
+    assert(data);
+    assert(data->str);
 
     FLOG("<b><u>Tokens list:</u></b>");
     flog_non_formatted("[\n");
 
-    for (size_t i = 0; i < count; i++)
+    for (size_t i = 0; i < data->tokens_count; i++)
     {
         flog_non_formatted("    ");
-        dump_token(tokens + i, names_table);
+        dump_token(data, i);
         flog_non_formatted("\n");
     }
 
     flog_non_formatted("]\n\n");
 }
 
-void dump_token(struct Token *token, struct NamesTable *names_table)
+void dump_token(struct LexerData *data, size_t index)
 {
-    assert(token);
+    assert(data);
+    assert(data->str);
+
+    struct Token *token = data->tokens_arr + index;
 
     flog_non_formatted("{type = %-6s, ", get_str_token_type(token));
 
@@ -154,7 +136,7 @@ void dump_token(struct Token *token, struct NamesTable *names_table)
         flog_non_formatted("data = %d, ", token->data);
         break;
     case TT_ID:
-        flog_non_formatted("data = \"%s\"(%d), ", names_table->table[token->data], token->data);
+        flog_non_formatted("data = \"%s\"(%d), ", data->names_table->table[token->data], token->data);
         break;
     case TT_OP:
         flog_non_formatted("data = \"%s\", ", get_str_operator((enum LexerOperators)token->data));
@@ -174,13 +156,6 @@ struct Name get_name_by_id(struct NamesTable *names_table, int id)
     return names_table->table[id];
 }
 
-void free_names_table(struct NamesTable *symb_table)
-{
-    assert(symb_table);
-    for (size_t i = 0; i < symb_table->length; i++)
-        free((void *)symb_table->table[i].name);
-}
-
 const char *get_str_operator(enum LexerOperators op)
 {
     return STR_OPERATORS[op];
@@ -197,70 +172,96 @@ const char *get_str_lexer_error(struct LexerError *error)
     return STR_LEXER_ERRORS[error->error_type];
 }
 
-static enum LexerErrorTypes handle_keyword(struct String *string,
-                                           size_t *ind,
-                                           struct NamesTable *symb_table,
-                                           struct Token *token,
-                                           unsigned *line,
-                                           unsigned *line_pos)
+// 1 - считали число, 0 - не считали
+static int handle_number(struct LexerData *data)
 {
-    assert(string);
-    assert(ind);
-    assert(symb_table);
-    assert(string->length > *ind);
-    assert(line);
-    assert(line_pos);
+    assert(data);
+    assert(data->str);
 
-    token->line = *line;
-    token->pos = *line_pos;
+    size_t old_ind = data->ind;
+    int res = string_to_num(data->string, &data->ind);
 
-    static size_t LEXER_OPS_KEYWORDS_LENGTH[KEYWORDS_COUNT] = {};
-    GENERATE_OPS_KEYWORDS_LENGTH_ARR();
+    if (data->ind != old_ind)
+    {
+        struct Token token = {
+            .token_type = TT_NUM,
+            .data = res,
+            .line = data->line,
+            .pos = data->line_pos,
+        };
 
-    size_t start_ind = *ind;
-    size_t prev_ind = *ind;
-    uint32_t curr_symb = next_utf8(string, ind);
+        data->tokens_arr[data->tokens_count++] = token;
+        FLOG("NUM: %d", res);
+        data->line_pos += data->ind - old_ind;
+        return 1;
+    }
+    return 0;
+}
+
+static void add_op_token(struct LexerData *data, enum LexerOperators op_type)
+{
+    assert(data);
+    assert(data->str);
+
+    struct Token token = {
+        .token_type = TT_OP,
+        .data = op_type,
+        .line = data->line,
+        .pos = data->line_pos,
+    };
+
+    data->tokens_arr[data->tokens_count++] = token;
+    FLOG("OP: %s", get_str_operator(op_type));
+    data->ind++;
+    data->line_pos++;
+}
+
+static enum LexerErrorTypes handle_keyword(struct LexerData *data)
+{
+    assert(data);
+    assert(data->str);
+
+    struct Token token = {.line = data->line, .pos = data->line_pos};
+
+    size_t start_ind = data->ind;
+    size_t prev_ind = data->ind;
+    uint32_t curr_symb = next_utf8(data->string, &data->ind);
     int first_was_correct = 0;
 
-    while (*ind < string->length && check_utf8_char(curr_symb))
+    while (data->ind < data->length && check_utf8_char(curr_symb))
     {
-        (*line_pos)++;
+        data->line_pos++;
         first_was_correct = 1;
-        prev_ind = *ind;
-        curr_symb = next_utf8(string, ind);
+        prev_ind = data->ind;
+        curr_symb = next_utf8(data->string, &data->ind);
     }
 
     if (!first_was_correct)
     {
-        LOG("Error: incorrect symbol '%.*s' at line %d, pos %d", *ind - start_ind, string->p + start_ind, *line, *line_pos);
+        LOG("Error: incorrect symbol '%.*s' at line %zu, pos %zu",
+            data->ind - start_ind, data->str + start_ind, data->line, data->line_pos);
         return LE_UNDEFINED_SYMB;
     }
 
     if (!check_utf8_char(curr_symb))
-        *ind = prev_ind;
+        data->ind = prev_ind;
 
-    size_t keyword_length = *ind - start_ind;
+    size_t keyword_length = data->ind - start_ind;
+    enum LexerErrorTypes error = handle_operator(data, &token, start_ind, keyword_length);
 
-    for (size_t i = 0; i < KEYWORDS_COUNT; i++)
-    {
-        if (keyword_length == LEXER_OPS_KEYWORDS_LENGTH[i] && !memcmp(LEXER_OPS_KEYWORDS[i], string->p + start_ind, keyword_length))
-        {
-            token->token_type = TT_OP;
-            token->data = (enum LexerOperators)i;
-            FLOG("Keyword: %s", LEXER_OPS_KEYWORDS[i]);
-            return LE_OK;
-        }
-    }
+    if (error != LE_UNDEFINED_OP)
+        return error;
 
-    char *s = copy_string_to_char_arr((struct String){.p = string->p + start_ind, .length = keyword_length});
+    char *s = copy_string_to_char_arr((struct String){.p = data->str + start_ind, .length = keyword_length});
     if (!s)
     {
-        LOG("ERROR: can not allocate memory for variable %.*s in symb_table", keyword_length, string->p + start_ind);
+        LOG("ERROR: can not allocate memory for variable %.*s in symb_table", keyword_length, data->str + start_ind);
         return LE_MEMORY_ALLOCATION_ERROR;
     }
 
-    token->token_type = TT_ID;
-    token->data = get_variable_id(s, symb_table);
+    token.token_type = TT_ID;
+    token.data = get_variable_id(s, data->names_table);
+    data->tokens_arr[data->tokens_count++] = token;
 
     FLOG("ID: %s", s);
     return LE_OK;
@@ -306,77 +307,116 @@ static int check_utf8_char(uint32_t c)
     return is_rus || is_eng || is_num || c == '_' || c == '-';
 }
 
-static int get_variable_id(const char *s, struct NamesTable *symb_table)
+static enum LexerErrorTypes handle_operator(struct LexerData *data, struct Token *token, size_t start_ind, size_t kw_length)
+{
+    assert(data);
+    assert(data->str);
+
+    // массив, в котором статически лежат длины всех ключевых слов для удобного поиска
+    static size_t LEXER_OPS_KEYWORDS_LENGTH[OPS_KEYWORDS_COUNT] = {};
+    static size_t LEXER_NUMS_KEYWORDS_LENGTH[NUMS_KEYWORDS_COUNT] = {};
+    GENERATE_KEYWORDS_LENGTH_ARR();
+
+    // пока что линейный поиск в массиве ключевых слов
+    for (size_t i = 0; i < OPS_KEYWORDS_COUNT; i++)
+    {
+        if (kw_length == LEXER_OPS_KEYWORDS_LENGTH[i] && !memcmp(LEXER_OPS_KEYWORDS[i], data->str + start_ind, kw_length))
+        {
+            token->token_type = TT_OP;
+            token->data = (enum LexerOperators)i;
+            data->tokens_arr[data->tokens_count++] = *token;
+            FLOG("Keyword: %s", LEXER_OPS_KEYWORDS[i]);
+            return LE_OK;
+        }
+    }
+    for (size_t i = 0; i < NUMS_KEYWORDS_COUNT; i++)
+    {
+        if (kw_length == LEXER_NUMS_KEYWORDS_LENGTH[i] && !memcmp(LEXER_NUMS_KEYWORDS[i], data->str + start_ind, kw_length))
+        {
+            token->token_type = TT_NUM;
+            token->data = (int)i + 1;
+            data->tokens_arr[data->tokens_count++] = *token;
+            FLOG("Keyword: %s as number %d", LEXER_NUMS_KEYWORDS[i], i + 1);
+            return LE_OK;
+        }
+    }
+    return LE_UNDEFINED_OP;
+}
+
+static int get_variable_id(const char *s, struct NamesTable *names_table)
 {
     assert(s);
-    assert(symb_table);
+    assert(names_table);
 
-    for (size_t i = 0; i < symb_table->length; i++)
+    for (size_t i = 0; i < names_table->length; i++)
     {
-        struct Name symb = symb_table->table[i];
-        if (!strcmp(s, symb.name))
-            return symb.id;
+        struct Name name = names_table->table[i];
+        if (!strcmp(s, name.name))
+            return name.id;
     }
 
-    struct Name new_tbl_symb = {.name = s, .id = (int)symb_table->length};
-    symb_table->table[symb_table->length++] = new_tbl_symb;
+    struct Name new_tbl_symb = {.name = s, .id = (int)names_table->length};
+    names_table->table[names_table->length++] = new_tbl_symb;
     return new_tbl_symb.id;
 }
 
-static void skip_spaces(struct String *string, size_t *ind, unsigned *line, unsigned *line_pos)
+static void skip_spaces(struct LexerData *data)
 {
-    assert(string);
-    assert(ind);
-    assert(line);
-    assert(line_pos);
+    assert(data);
+    assert(data->string);
+    assert(data->str);
 
-    while (*ind < string->length && isspace(string->p[*ind]))
+    while (data->ind < data->length && isspace(data->str[data->ind]))
     {
-        if (string->p[*ind] == '\n')
+        if (data->str[data->ind] == '\n')
         {
-            (*line)++;
-            *line_pos = 1;
+            data->line++;
+            data->line_pos = 1;
         }
         else
-            (*line_pos)++;
+            data->line_pos++;
 
-        (*ind)++;
+        data->ind++;
     }
 }
 
-static void skip_comment(struct String *string, size_t *ind, unsigned *line, unsigned *line_pos)
+static void skip_comment(struct LexerData *data)
 {
-    assert(string);
-    assert(ind);
-    assert(line);
-    assert(line_pos);
+    assert(data);
+    assert(data->string);
+    assert(data->str);
 
-    if (*ind == string->length)
+    if (data->ind == data->length)
         return;
 
-    if ((string->p[*ind]) != '#')
+    if (data->str[data->ind] != '#')
         return;
 
-    // здесь не будет увеличения номера строки так как последний перевод строчки сьедается уже функцией
-    // skip_spaces и следовательно строка будет успешно обновлена
-    while (*ind < string->length && string->p[*ind] != '\n')
-        (*ind)++;
+    while (data->ind < data->length && data->str[data->ind] != '\n')
+        data->ind++;
+
+    if (data->ind != data->length)
+    {
+        data->ind++;
+        data->line++;
+        data->line_pos = 1;
+    }
 }
 
 // скип всех пробелов и комментариев
-static void skip_fignya(struct String *string, size_t *ind, unsigned *line, unsigned *line_pos)
+static void skip_fignya(struct LexerData *data)
 {
-    assert(string);
-    assert(ind);
-    assert(*ind < string->length);
+    assert(data);
+    assert(data->string);
+    assert(data->str);
 
     size_t old_ind = 0;
     char first_iter = 1;
-    while (old_ind != *ind || first_iter)
+    while (old_ind != data->ind || first_iter)
     {
-        old_ind = *ind;
-        skip_spaces(string, ind, line, line_pos);
-        skip_comment(string, ind, line, line_pos);
+        old_ind = data->ind;
+        skip_spaces(data);
+        skip_comment(data);
         first_iter = 0;
     }
 }

@@ -6,16 +6,15 @@
 #include <ctype.h>
 #include "config.h"
 #include "log.h"
+#include "mem_allocator.h"
 
 char *copy_string_to_char_arr(String string)
 {
     assert(string.p);
 
-    char *p = (char *)calloc(string.length + 1, sizeof(char));
+    char *p = (char *)allocate((string.length + 1) * sizeof(char));
     if (!p)
-    {
         return NULL;
-    }
 
     size_t i = 0;
     for (i = 0; i < string.length; i++)
