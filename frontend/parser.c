@@ -236,9 +236,9 @@ Node *op(struct ParserData *data)
     {
         res = init(data);
     }
-    else if (is_io)
+    else if (is_output)
     {
-        res = io(data);
+        res = output(data);
     }
     else if (is_ret)
     {
@@ -363,29 +363,33 @@ Node *init(struct ParserData *data)
     return var_node;
 }
 
-Node *io(struct ParserData *data)
+Node *input(struct ParserData *data)
 {
     assert(data);
 
-    if (!is_io)
+    if (!is_input)
+        return NULL;
+
+    Node *node = make_node_by_token(&curr_token);
+    data->index++;
+
+    return node;
+}
+
+Node *output(struct ParserData *data)
+{
+    assert(data);
+
+    if (!is_output)
         return NULL;
 
     Node *op_node = make_node_by_token(&curr_token);
     data->index++;
 
-    Node *id_node = id(data);
-    check_error(id_node);
+    Node *expr_node = expression(data);
+    check_error(expr_node);
 
-    int variable_id = get_variable(data->symbol_table, id_node->data);
-    if (variable_id < 0)
-    {
-        name_not_found_message(data, id_node->data);
-        return NULL;
-    }
-
-    id_node->unique_id = variable_id;
-
-    op_node->left = id_node;
+    op_node->left = expr_node;
     return op_node;
 }
 
@@ -501,6 +505,10 @@ Node *factor(struct ParserData *data)
     else if (is_call)
     {
         res = call(data);
+    }
+    else if (is_input)
+    {
+        res = input(data);
     }
     else if (is_id)
     {

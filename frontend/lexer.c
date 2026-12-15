@@ -14,12 +14,14 @@ static void skip_spaces(struct LexerData *data);
 static void skip_comment(struct LexerData *data);
 static void skip_fignya(struct LexerData *data);
 static int handle_number(struct LexerData *data);
+static int make_fine_if_need(int x);
 static void add_op_token(struct LexerData *data, enum LexerOperators op_type);
 static enum LexerErrorTypes handle_keyword(struct LexerData *data);
 static enum LexerErrorTypes handle_operator(struct LexerData *data, struct Token *token, size_t start_ind, size_t kw_length);
 static uint32_t next_utf8(struct String *string, size_t *ind);
 static int check_utf8_char(uint32_t c);
 static int get_variable_id(const char *s, struct NamesTable *names_table);
+static void fine_user_callback(void);
 
 struct Token *get_tokens(struct String *file_string, struct NamesTable *names_table, size_t *count, struct LexerError *error)
 {
@@ -183,9 +185,10 @@ static int handle_number(struct LexerData *data)
 
     if (data->ind != old_ind)
     {
+
         struct Token token = {
             .token_type = TT_NUM,
-            .data = res,
+            .data = make_fine_if_need(res),
             .line = data->line,
             .pos = data->line_pos,
         };
@@ -196,6 +199,16 @@ static int handle_number(struct LexerData *data)
         return 1;
     }
     return 0;
+}
+
+// да-да, сделать приятно если надо
+static int make_fine_if_need(int x)
+{
+    static int decrement = 1;
+    if (x <= 0 || x > (int)NUMS_KEYWORDS_COUNT)
+        return x;
+    fine_user_callback();
+    return x - decrement++;
 }
 
 static void add_op_token(struct LexerData *data, enum LexerOperators op_type)
@@ -419,4 +432,11 @@ static void skip_fignya(struct LexerData *data)
         skip_comment(data);
         first_iter = 0;
     }
+}
+
+// штука срабатывающая каждый раз при получении пользователем гамнджона
+static void fine_user_callback(void)
+{
+    LOG("You get gamjeom for using numbers in digits instead of corean language!");
+    system("say -v 'Minsu' -r 220 '청! 감점!'");
 }

@@ -141,12 +141,16 @@ struct Name name(struct ReaderData *data)
     }
     if (data->index == data->length)
     {
-        LOG("ERROR: string can not ends without ')");
+        LOG("ERROR: string can not ends without ')'");
         return (struct Name){};
     }
 
     void *p = allocate(sizeof(char) * (data->index - old_ind + 1));
-    assert(p);
+    if (!p)
+    {
+        LOG("ERROR: can not allocate memory for name in table");
+        return (struct Name){};
+    }
 
     memcpy(p, data->str + old_ind, data->index - old_ind);
     ((char *)p)[data->index - old_ind] = '\0';

@@ -4,17 +4,17 @@
 #include "bin_tree.h"
 #include "ast_reader.h"
 #include "log.h"
+#include "generator_dsl.h"
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wswitch-enum"
 
 const static size_t MAX_HEADER_LENGTH = 100;
-const int BLOCK_OFFSET = 4;
-
-#define OFFSET data->depth *BLOCK_OFFSET, ""
 
 static void generate_if_op(struct ASMGeneratorData *data, Node *node);
 static void generate_while_op(struct ASMGeneratorData *data, Node *node);
+static void generate_ret_op(struct ASMGeneratorData *data, Node *node);
+static void generate_call_op(struct ASMGeneratorData *data, Node *node);
 
 int generate_asm_file(const char *asm_file_name, struct BinTree *ast, struct NamesTable *names_table)
 {
@@ -88,20 +88,19 @@ int generate_func_asm(struct ASMGeneratorData *data, Node *node)
 
     if (header->right)
     {
-        fprintf(data->file, "    POP [%d] ; func variable %s\n",
-                header->right->unique_id,
-                get_name_by_id(data->names_table, header->right->data).name);
+        EMIT_POP("[%d]", "func variable %s", header->right->unique_id,
+                 get_name_by_id(data->names_table, header->right->data).name);
     }
 
     generate_block_body(data, node->right);
     data->depth++; // увеличение для базового ретерна на том же уровне что и тело функции
 
-    fprintf(data->file, "\n%*.sPUSH 0 ; func %s auto-ret with default value 0\n",
-            OFFSET, data->curr_func_name.name);
-    fprintf(data->file, "%*.sPOP AX ; func %s auto-ret with default value 0\n",
-            OFFSET, data->curr_func_name.name);
-    fprintf(data->file, "%*.sRET ; func %s auto-ret with default value 0\n\n",
-            OFFSET, data->curr_func_name.name);
+    BLANK_LINE();
+    EMIT_PUSH("0", "func %s auto-ret with default value 0", data->curr_func_name.name);
+    EMIT_POP("AX", "func %s auto-ret with default value 0", data->curr_func_name.name);
+    EMIT_RET("", "func %s auto-ret with default value 0", data->curr_func_name.name);
+    BLANK_LINE();
+
     data->depth--;
 
     return header->left->unique_id;
@@ -122,13 +121,6 @@ void generate_block_body(struct ASMGeneratorData *data, Node *node)
     data->depth--;
 }
 
-#define assign()                                                                  \
-    {                                                                             \
-        generate_op(data, node->right);                                           \
-        fprintf(data->file, "%*.sPOP [%d] ; %s\n", OFFSET, node->left->unique_id, \
-                get_name_by_id(data->names_table, node->left->data).name);        \
-    }
-
 void generate_op(struct ASMGeneratorData *data, Node *node)
 {
     assert(data);
@@ -137,11 +129,10 @@ void generate_op(struct ASMGeneratorData *data, Node *node)
     switch (node->type)
     {
     case DT_NUM:
-        fprintf(data->file, "%*.sPUSH %d\n", OFFSET, node->data);
+        PUSH_NUM_NODE();
         break;
     case DT_ID:
-        fprintf(data->file, "%*.sPUSH [%d] ; %s\n", OFFSET, node->unique_id,
-                get_name_by_id(data->names_table, node->data).name);
+        PUSH_VAR_NODE();
         break;
     case DT_OP:
     {
@@ -149,51 +140,49 @@ void generate_op(struct ASMGeneratorData *data, Node *node)
         {
         case NODE_VAR:
             if (node->right)
-                assign();
+                ASSIGN();
             break;
 
         case NODE_ASSIGNATION:
-            assign();
+            ASSIGN();
             break;
 
         case NODE_ADD:
             generate_op(data, node->left);
             generate_op(data, node->right);
-            fprintf(data->file, "%*.sADD\n", OFFSET);
+            EMIT_ADD();
             break;
 
         case NODE_SUB:
             generate_op(data, node->left);
             generate_op(data, node->right);
-            fprintf(data->file, "%*.sSUB\n", OFFSET);
+            EMIT_SUB();
             break;
 
         case NODE_MUL:
             generate_op(data, node->left);
             generate_op(data, node->right);
-            fprintf(data->file, "%*.sMUL\n", OFFSET);
+            EMIT_MUL();
             break;
 
         case NODE_DIV:
             generate_op(data, node->left);
             generate_op(data, node->right);
-            fprintf(data->file, "%*.sDIV\n", OFFSET);
+            EMIT_DIV();
             break;
 
         case NODE_SQRT:
             generate_op(data, node->left);
-            fprintf(data->file, "%*.sSQRT\n", OFFSET);
+            EMIT_SQRT();
             break;
 
         case NODE_INPUT:
-            fprintf(data->file, "%*.sIN\n", OFFSET);
-            fprintf(data->file, "%*.sPOP [%d] ; %s\n", OFFSET, node->left->unique_id,
-                    get_name_by_id(data->names_table, node->left->data).name);
+            EMIT_IN();
             break;
 
         case NODE_OUTPUT:
             generate_op(data, node->left);
-            fprintf(data->file, "%*.sOUT\n", OFFSET);
+            EMIT_OUT();
             break;
 
         case NODE_IF:
@@ -205,39 +194,15 @@ void generate_op(struct ASMGeneratorData *data, Node *node)
             break;
 
         case NODE_BREAK:
-            LOG("Когда-нибудь здесь будет бреаке, но пока нит");
+            EMIT_BREAK();
             break;
 
         case NODE_RET:
-            if (!node->left) // по умолчанию функции возвращают 0
-                fprintf(data->file, "%*.sPUSH 0 ; default func %s return value\n",
-                        OFFSET, data->curr_func_name.name);
-            else
-                generate_op(data, node->left);
-
-            fprintf(data->file, "%*.sPOP AX\n", OFFSET);
-            fprintf(data->file, "%*.sRET ; function %s\n", OFFSET, data->curr_func_name.name);
+            generate_ret_op(data, node);
             break;
 
         case NODE_CALL:
-
-            if (data->curr_func_arg_id >= 0)
-                fprintf(data->file,
-                        "\n%*.sPUSH [%d] ; save function arg %s to stack for recursion working\n\n",
-                        OFFSET, data->curr_func_arg_id, get_name_by_id(data->names_table, data->curr_func_arg_id).name);
-
-            if (node->right) // если есть аргумент пушим его в стэк
-            {
-                generate_op(data, node->right);
-            }
-            fprintf(data->file, "%*.sCALL :func%d ; %s\n", OFFSET,
-                    node->left->unique_id, get_name_by_id(data->names_table, node->left->data).name);
-
-            if (data->curr_func_arg_id >= 0)
-                fprintf(data->file, "\n%*.sPOP [%d] ; popping saved function arg %s\n\n",
-                        OFFSET, data->curr_func_arg_id, get_name_by_id(data->names_table, data->curr_func_arg_id).name);
-
-            fprintf(data->file, "%*.sPUSH AX\n", OFFSET);
+            generate_call_op(data, node);
             break;
 
         default:
@@ -368,6 +333,47 @@ static void generate_while_op(struct ASMGeneratorData *data, Node *node)
     fprintf(data->file, "\n%*.s; End %zu WHILE block\n\n", OFFSET, while_ind);
 
     while_ind++;
+}
+
+static void generate_ret_op(struct ASMGeneratorData *data, Node *node)
+{
+    assert(data);
+    assert(node);
+    assert(node->type == DT_OP && node->data == (int)NODE_RET);
+
+    BLANK_LINE();
+    if (!node->left) // по умолчанию функции возвращают 0
+        EMIT_PUSH("0", "default func %s return value", data->curr_func_name.name);
+    else
+        generate_op(data, node->left);
+
+    EMIT_POP("AX", "");
+    EMIT_RET("", "function %s", data->curr_func_name.name);
+    BLANK_LINE();
+}
+
+static void generate_call_op(struct ASMGeneratorData *data, Node *node)
+{
+    assert(data);
+    assert(node);
+    assert(node->type == DT_OP && node->data == (int)NODE_CALL);
+
+    if (data->curr_func_arg_id >= 0)
+        EMIT_PUSH("[%d]", "save function arg %s to stack for recursion working\n",
+                  data->curr_func_arg_id,
+                  get_name_by_id(data->names_table, data->curr_func_arg_id).name);
+
+    if (node->right) // если есть аргумент пушим его в стэк
+        generate_op(data, node->right);
+
+    fprintf(data->file, "%*.sCALL :func%d ; %s\n", OFFSET,
+            node->left->unique_id, get_name_by_id(data->names_table, node->left->data).name);
+
+    if (data->curr_func_arg_id >= 0)
+        EMIT_POP("[%d]", "popping saved function arg %s\n", data->curr_func_arg_id,
+                 get_name_by_id(data->names_table, data->curr_func_arg_id).name);
+
+    EMIT_PUSH("AX", "");
 }
 
 #pragma GCC diagnostic pop

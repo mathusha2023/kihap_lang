@@ -96,7 +96,8 @@ struct ParserData
 #define is_func_args (curr_token.token_type == TT_OP && curr_token.data == (int)OP_FUNC_ARGS)
 #define is_devider (curr_token.token_type == TT_OP && curr_token.data == (int)OP_DEVIDER)
 #define is_init (curr_token.token_type == TT_OP && curr_token.data == (int)OP_VAR)
-#define is_io (curr_token.token_type == TT_OP && (curr_token.data == (int)OP_INPUT || curr_token.data == (int)OP_OUTPUT))
+#define is_input (curr_token.token_type == TT_OP && curr_token.data == (int)OP_INPUT)
+#define is_output (curr_token.token_type == TT_OP && curr_token.data == (int)OP_OUTPUT)
 #define is_ret (curr_token.token_type == TT_OP && curr_token.data == (int)OP_RET)
 #define is_comp (curr_token.token_type == TT_OP && (curr_token.data == (int)OP_GT || curr_token.data == (int)OP_LT || curr_token.data == (int)OP_EQ || curr_token.data == (int)OP_NEQ))
 #define is_block_start (curr_token.token_type == TT_OP && curr_token.data == (int)OP_START_BLOCK)
@@ -117,7 +118,8 @@ Node *op(struct ParserData *data);
 Node *assignation(struct ParserData *data);
 Node *call(struct ParserData *data);
 Node *init(struct ParserData *data);
-Node *io(struct ParserData *data);
+Node *input(struct ParserData *data);
+Node *output(struct ParserData *data);
 Node *ret(struct ParserData *data);
 Node *break_loop(struct ParserData *data);
 Node *expression(struct ParserData *data);
