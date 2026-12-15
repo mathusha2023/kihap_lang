@@ -51,7 +51,8 @@ int generate_asm_by_root(struct ASMGeneratorData *data, Node *node)
     assert(node);
     assert(node->type == DT_STMT && node->data == (int)NODE_FUNC_STATEMENT);
 
-    fprintf(data->file, "%*.s\n\n", (int)MAX_HEADER_LENGTH, ""); // место для джампа на main
+    HEADER_SPACE(); // место для джампа на main
+
     int last_func_id = -1;
     while (node)
     {
@@ -64,9 +65,10 @@ int generate_asm_by_root(struct ASMGeneratorData *data, Node *node)
         last_func_id = unique_id;
         node = node->right;
     }
+
     rewind(data->file);
-    fprintf(data->file, "CALL :func%d ; CALL main func\n", last_func_id);
-    fprintf(data->file, "HLT ; End programm");
+    EMIT_CALL_MAIN();
+    EMIT_HLT();
     return 0;
 }
 
@@ -83,13 +85,13 @@ int generate_func_asm(struct ASMGeneratorData *data, Node *node)
     data->curr_func_name = get_name_by_id(data->names_table, header->left->data);
     data->curr_func_arg_id = header->right ? header->right->unique_id : -1;
 
-    fprintf(data->file, ":func%d ; %s\n", header->left->unique_id,
-            get_name_by_id(data->names_table, header->left->data).name);
+    EMIT_FUNC();
 
     if (header->right)
     {
-        EMIT_POP("[%d]", "func variable %s", header->right->unique_id,
-                 get_name_by_id(data->names_table, header->right->data).name);
+        data->depth++;
+        EMIT_POP("[%d]", "func variable %s", header->right->unique_id, NAME(header->right->data));
+        data->depth--;
     }
 
     generate_block_body(data, node->right);
@@ -228,54 +230,45 @@ static void generate_if_op(struct ASMGeneratorData *data, Node *node)
     size_t if_ind = data->next_if_ind;
     data->next_if_ind++;
 
-    fprintf(data->file, "\n%*.s; Starts %zu IF block\n", OFFSET, if_ind);
+    BLANK_LINE();
+    EMIT_MSG("; Starts %zu IF block", if_ind);
+    BLANK_LINE();
 
     Node *cond_node = node->left;
 
-    fprintf(data->file, "%*.s; Left Condition\n", OFFSET);
+    EMIT_MSG("; Left Condition");
     generate_op(data, cond_node->left);
 
-    fprintf(data->file, "\n%*.s; Right Condition\n", OFFSET);
+    BLANK_LINE();
+
+    EMIT_MSG("; Right Condition");
     generate_op(data, cond_node->right);
 
-    fprintf(data->file, "\n");
+    BLANK_LINE();
 
-    switch ((enum OperatorNodes)cond_node->data)
-    {
-    case NODE_GT:
-        fprintf(data->file, "%*.sJA :if%zu\n", OFFSET, if_ind);
-        break;
-    case NODE_LT:
-        fprintf(data->file, "%*.sJB :if%zu\n", OFFSET, if_ind);
-        break;
-    case NODE_EQ:
-        fprintf(data->file, "%*.sJE :if%zu\n", OFFSET, if_ind);
-        break;
-    case NODE_NEQ:
-        fprintf(data->file, "%*.sJNE :if%zu\n", OFFSET, if_ind);
-        break;
-    default:
-        LOG("ERROR: UNDEFINED CONDITION NODE!!!");
-        return;
-    }
+    EMIT_JUMP((enum OperatorNodes)cond_node->data, IF_LABEL);
 
     Node *if_else_node = node->right;
-    if (if_else_node->right)
+    if (if_else_node->right) // если есть ELSE
     {
-        fprintf(data->file, "\n%*.s; ELSE %zu block body\n", OFFSET, if_ind);
+        EMIT_MSG("; ELSE %zu block body", if_ind);
         generate_block_body(data, if_else_node->right);
-        fprintf(data->file, "%*.s; ELSE %zu block body end\n\n", OFFSET, if_ind);
+        EMIT_MSG("; ELSE %zu block body end\n", if_ind);
     }
 
-    fprintf(data->file, "%*.sJMP :endif%zu\n\n", OFFSET, if_ind);
+    EMIT_JMP(ENDIF_LABEL);
+    BLANK_LINE();
 
-    fprintf(data->file, "%*.s; IF %zu block body\n", OFFSET, if_ind);
-    fprintf(data->file, "%*.s:if%zu\n", OFFSET, if_ind);
+    EMIT_MSG("; IF %zu block body", if_ind);
+    EMIT_LABEL(IF_LABEL);
     generate_block_body(data, if_else_node->left);
-    fprintf(data->file, "%*.s; IF %zu block body end\n\n", OFFSET, if_ind);
+    EMIT_MSG("; IF %zu block body end", if_ind);
 
-    fprintf(data->file, "%*.s:endif%zu\n", OFFSET, if_ind);
-    fprintf(data->file, "\n%*.s; End %zu IF block\n\n", OFFSET, if_ind);
+    BLANK_LINE();
+
+    EMIT_LABEL(ENDIF_LABEL);
+    BLANK_LINE();
+    EMIT_MSG("; End %zu IF block\n", if_ind);
 }
 
 static void generate_while_op(struct ASMGeneratorData *data, Node *node)
@@ -287,51 +280,48 @@ static void generate_while_op(struct ASMGeneratorData *data, Node *node)
     size_t while_ind = data->next_while_ind;
     data->next_while_ind++;
 
-    fprintf(data->file, "\n%*.s; Starts %zu WHILE block\n\n", OFFSET, while_ind);
-    fprintf(data->file, "%*.s:while%zu\n", OFFSET, while_ind);
+    BLANK_LINE();
+
+    EMIT_MSG("; Starts %zu WHILE block\n", while_ind);
+    EMIT_LABEL(WHILE_LABEL);
 
     data->depth++;
     Node *cond_node = node->left;
 
-    fprintf(data->file, "%*.s; Left Condition\n", OFFSET);
+    BLANK_LINE();
+
+    EMIT_MSG("; Left Condition");
     generate_op(data, cond_node->left);
 
-    fprintf(data->file, "\n%*.s; Right Condition\n", OFFSET);
+    BLANK_LINE();
+
+    EMIT_MSG("; Right Condition");
     generate_op(data, cond_node->right);
 
-    fprintf(data->file, "\n");
+    BLANK_LINE();
 
-    switch ((enum OperatorNodes)cond_node->data)
-    {
-    case NODE_GT:
-        fprintf(data->file, "%*.sJU :while%zu_body\n", OFFSET, while_ind);
-        break;
-    case NODE_LT:
-        fprintf(data->file, "%*.sJB :while%zu_body\n", OFFSET, while_ind);
-        break;
-    case NODE_EQ:
-        fprintf(data->file, "%*.sJE :while%zu_body\n", OFFSET, while_ind);
-        break;
-    case NODE_NEQ:
-        fprintf(data->file, "%*.sJNE :while%zu_body\n", OFFSET, while_ind);
-        break;
-    default:
-        LOG("ERROR: UNDEFINED CONDITION NODE!!!");
-        return;
-    }
+    EMIT_JUMP((enum OperatorNodes)cond_node->data, WHILE_BODY_LABEL);
 
-    fprintf(data->file, "\n%*.s; If condition false - end while\n", OFFSET);
-    fprintf(data->file, "%*.sJMP :while%zu_end\n\n", OFFSET, while_ind);
-    fprintf(data->file, "%*.s:while%zu_body\n", OFFSET, while_ind);
+    BLANK_LINE();
+
+    EMIT_MSG("; If condition false - end while");
+    EMIT_JMP(WHILE_END_LABEL);
+
+    BLANK_LINE();
+
+    EMIT_LABEL(WHILE_BODY_LABEL);
 
     generate_block_body(data, node->right);
-    fprintf(data->file, "%*.sJMP :while%zu\n\n", OFFSET, while_ind);
+    EMIT_JMP(WHILE_LABEL);
+
+    BLANK_LINE();
 
     data->depth--;
-    fprintf(data->file, "%*.s:while%zu_end\n", OFFSET, while_ind);
+    EMIT_LABEL(WHILE_END_LABEL);
 
-    fprintf(data->file, "\n%*.s; End %zu WHILE block\n\n", OFFSET, while_ind);
+    BLANK_LINE();
 
+    EMIT_MSG("; End %zu WHILE block\n", while_ind);
     while_ind++;
 }
 
@@ -358,20 +348,19 @@ static void generate_call_op(struct ASMGeneratorData *data, Node *node)
     assert(node);
     assert(node->type == DT_OP && node->data == (int)NODE_CALL);
 
-    if (data->curr_func_arg_id >= 0)
+    if (CURR_FUNC_HAS_ARGS)
         EMIT_PUSH("[%d]", "save function arg %s to stack for recursion working\n",
                   data->curr_func_arg_id,
-                  get_name_by_id(data->names_table, data->curr_func_arg_id).name);
+                  NAME(data->curr_func_arg_id));
 
     if (node->right) // если есть аргумент пушим его в стэк
         generate_op(data, node->right);
 
-    fprintf(data->file, "%*.sCALL :func%d ; %s\n", OFFSET,
-            node->left->unique_id, get_name_by_id(data->names_table, node->left->data).name);
+    EMIT_CALL();
 
-    if (data->curr_func_arg_id >= 0)
+    if (CURR_FUNC_HAS_ARGS)
         EMIT_POP("[%d]", "popping saved function arg %s\n", data->curr_func_arg_id,
-                 get_name_by_id(data->names_table, data->curr_func_arg_id).name);
+                 NAME(data->curr_func_arg_id));
 
     EMIT_PUSH("AX", "");
 }

@@ -1,0 +1,123 @@
+CALL :func2 ; CALL main func
+HLT ; End programm
+                                                    
+
+:func0 ; фиба
+
+    POP [1] ; func variable боец
+    
+    ; Starts 0 IF block
+    
+    ; Left Condition
+    PUSH [1] ; боец
+    
+    ; Right Condition
+    PUSH 0
+    
+    JB :if0
+    JMP :endif0
+    
+    ; IF 0 block body
+    :if0
+        
+        PUSH -1
+        POP AX
+        RET  ; function фиба
+        
+    ; IF 0 block body end
+    
+    :endif0
+    
+    ; End 0 IF block
+
+    
+    ; Starts 1 IF block
+    
+    ; Left Condition
+    PUSH [1] ; боец
+    
+    ; Right Condition
+    PUSH 0
+    
+    JE :if1
+    JMP :endif1
+    
+    ; IF 1 block body
+    :if1
+        
+        PUSH 0
+        POP AX
+        RET  ; function фиба
+        
+    ; IF 1 block body end
+    
+    :endif1
+    
+    ; End 1 IF block
+
+    
+    ; Starts 2 IF block
+    
+    ; Left Condition
+    PUSH [1] ; боец
+    
+    ; Right Condition
+    PUSH 3
+    
+    JB :if2
+    JMP :endif2
+    
+    ; IF 2 block body
+    :if2
+        
+        PUSH 1
+        POP AX
+        RET  ; function фиба
+        
+    ; IF 2 block body end
+    
+    :endif2
+    
+    ; End 2 IF block
+
+    
+    PUSH [1] ; save function arg боец to stack for recursion working
+
+    PUSH [1] ; боец
+    PUSH 1
+    SUB
+    CALL :func0 ; фиба
+    POP [1] ; popping saved function arg боец
+
+    PUSH AX
+    PUSH [1] ; save function arg боец to stack for recursion working
+
+    PUSH [1] ; боец
+    PUSH 2
+    SUB
+    CALL :func0 ; фиба
+    POP [1] ; popping saved function arg боец
+
+    PUSH AX
+    ADD
+    POP AX
+    RET  ; function фиба
+    
+    
+    PUSH 0 ; func фиба auto-ret with default value 0
+    POP AX ; func фиба auto-ret with default value 0
+    RET  ; func фиба auto-ret with default value 0
+    
+:func2 ; корё
+
+    IN
+    POP [3] ; леха
+    PUSH [3] ; леха
+    CALL :func0 ; фиба
+    PUSH AX
+    OUT
+    
+    PUSH 0 ; func корё auto-ret with default value 0
+    POP AX ; func корё auto-ret with default value 0
+    RET  ; func корё auto-ret with default value 0
+    

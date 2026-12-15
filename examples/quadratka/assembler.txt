@@ -8,8 +8,6 @@ HLT ; End programm
     POP [2] ; борис
     IN
     POP [3] ; сергей
-    PUSH 0
-    POP [4] ; очки
 
     ; Starts 0 IF block
     ; Left Condition
@@ -30,11 +28,11 @@ HLT ; End programm
         PUSH [3] ; сергей
         MUL
         SUB
-        POP [6] ; додянг
+        POP [5] ; додянг
 
         ; Starts 1 IF block
         ; Left Condition
-        PUSH [6] ; додянг
+        PUSH [5] ; додянг
 
         ; Right Condition
         PUSH 0
@@ -45,8 +43,6 @@ HLT ; End programm
         ; IF 1 block body
         :if1
             PUSH 0
-            POP [4] ; очки
-            PUSH [4] ; очки
             OUT
         ; IF 1 block body end
 
@@ -57,7 +53,7 @@ HLT ; End programm
 
         ; Starts 2 IF block
         ; Left Condition
-        PUSH [6] ; додянг
+        PUSH [5] ; додянг
 
         ; Right Condition
         PUSH 0
@@ -68,8 +64,6 @@ HLT ; End programm
         ; IF 2 block body
         :if2
             PUSH 1
-            POP [4] ; очки
-            PUSH [4] ; очки
             OUT
             PUSH -1
             PUSH [2] ; борис
@@ -78,8 +72,8 @@ HLT ; End programm
             PUSH [1] ; алексей
             MUL
             DIV
-            POP [7] ; победитель
-            PUSH [7] ; победитель
+            POP [6] ; победитель
+            PUSH [6] ; победитель
             OUT
         ; IF 2 block body end
 
@@ -90,7 +84,7 @@ HLT ; End programm
 
         ; Starts 3 IF block
         ; Left Condition
-        PUSH [6] ; додянг
+        PUSH [5] ; додянг
 
         ; Right Condition
         PUSH 0
@@ -101,35 +95,33 @@ HLT ; End programm
         ; IF 3 block body
         :if3
             PUSH 2
-            POP [4] ; очки
-            PUSH [4] ; очки
             OUT
-            PUSH [6] ; додянг
+            PUSH [5] ; додянг
             SQRT
-            POP [8] ; додянг2д
+            POP [7] ; додянг2д
             PUSH -1
             PUSH [2] ; борис
             MUL
-            PUSH [8] ; додянг2д
+            PUSH [7] ; додянг2д
             SUB
             PUSH 2
             PUSH [1] ; алексей
             MUL
             DIV
-            POP [9] ; лох1
+            POP [8] ; лох1
             PUSH -1
             PUSH [2] ; борис
             MUL
-            PUSH [8] ; додянг2д
+            PUSH [7] ; додянг2д
             ADD
             PUSH 2
             PUSH [1] ; алексей
             MUL
             DIV
-            POP [10] ; лох2
-            PUSH [9] ; лох1
+            POP [9] ; лох2
+            PUSH [8] ; лох1
             OUT
-            PUSH [10] ; лох2
+            PUSH [9] ; лох2
             OUT
         ; IF 3 block body end
 
@@ -155,16 +147,14 @@ HLT ; End programm
 
         ; ELSE 4 block body
             PUSH 1
-            POP [4] ; очки
-            PUSH [4] ; очки
             OUT
             PUSH -1
             PUSH [3] ; сергей
             MUL
             PUSH [2] ; борис
             DIV
-            POP [5] ; победитель
-            PUSH [5] ; победитель
+            POP [4] ; победитель
+            PUSH [4] ; победитель
             OUT
         ; ELSE 4 block body end
 
@@ -184,8 +174,6 @@ HLT ; End programm
 
             ; ELSE 5 block body
                 PUSH 0
-                POP [4] ; очки
-                PUSH [4] ; очки
                 OUT
             ; ELSE 5 block body end
 
@@ -193,9 +181,7 @@ HLT ; End programm
 
             ; IF 5 block body
             :if5
-                PUSH 99999
-                POP [4] ; очки
-                PUSH [4] ; очки
+                PUSH 9999
                 OUT
             ; IF 5 block body end
 
@@ -215,8 +201,8 @@ HLT ; End programm
 
     ; End 0 IF block
 
-
+    
     PUSH 0 ; func корё auto-ret with default value 0
     POP AX ; func корё auto-ret with default value 0
-    RET ; func корё auto-ret with default value 0
-
+    RET  ; func корё auto-ret with default value 0
+    

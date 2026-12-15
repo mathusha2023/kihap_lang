@@ -7,8 +7,21 @@ const int BLOCK_OFFSET = 4;
 
 #define OFFSET data->depth *BLOCK_OFFSET, ""
 
+#define NAME(id) get_name_by_id(data->names_table, id).name
+
+#define IF_LABEL ":if%zu", if_ind
+#define ENDIF_LABEL ":endif%zu", if_ind
+
+#define WHILE_LABEL ":while%zu", while_ind
+#define WHILE_BODY_LABEL ":while%zu_body", while_ind
+#define WHILE_END_LABEL ":while%zu_end", while_ind
+
+#define CURR_FUNC_HAS_ARGS data->curr_func_arg_id >= 0
+
 #define EMIT_MSG(text, ...) emit_msg(data, text, ##__VA_ARGS__)
 #define BLANK_LINE() EMIT_MSG("")
+
+#define HEADER_SPACE() EMIT_MSG("%*.s\n", (int)MAX_HEADER_LENGTH, "")
 
 #define EMIT_PUSH(arg, comment, ...) emit_push(data, arg, comment, ##__VA_ARGS__)
 #define EMIT_POP(arg, comment, ...) emit_pop(data, arg, comment, ##__VA_ARGS__)
@@ -25,18 +38,32 @@ const int BLOCK_OFFSET = 4;
 
 #define EMIT_BREAK() LOG("Когда-нибудь тут появится бриаке!")
 
-#define PUSH_NUM_NODE() EMIT_PUSH("%d", "", node->data)
-#define PUSH_VAR_NODE() EMIT_PUSH("[%d]", "%s", node->unique_id, get_name_by_id(data->names_table, node->data).name)
+#define EMIT_FUNC() EMIT_MSG(":func%d ; %s\n", header->left->unique_id, NAME(header->left->data))
 
-#define ASSIGN()                                                                                                 \
-    {                                                                                                            \
-        generate_op(data, node->right);                                                                          \
-        EMIT_POP("[%d]", "%s", node->left->unique_id, get_name_by_id(data->names_table, node->left->data).name); \
+#define EMIT_CALL() emit_call(data, ":func%d", "%s", node->left->unique_id, NAME(node->left->data))
+#define EMIT_CALL_MAIN() emit_call(data, ":func%d", "CALL main func", last_func_id)
+
+#define PUSH_NUM_NODE() EMIT_PUSH("%d", "", node->data)
+#define PUSH_VAR_NODE() EMIT_PUSH("[%d]", "%s", node->unique_id, NAME(node->data))
+
+#define ASSIGN()                                                               \
+    {                                                                          \
+        generate_op(data, node->right);                                        \
+        EMIT_POP("[%d]", "%s", node->left->unique_id, NAME(node->left->data)); \
     }
+
+#define EMIT_JUMP(type, label, ...) emit_jump(data, type, label, ##__VA_ARGS__)
+#define EMIT_JMP(label, ...) emit_jump(data, NODE_CALL, label, ##__VA_ARGS__)
+
+#define EMIT_LABEL(label, ...) EMIT_MSG(label, ##__VA_ARGS__)
+
+#define EMIT_HLT() EMIT_MSG("HLT ; End programm")
 
 void emit_msg(struct ASMGeneratorData *data, const char *message, ...);
 void emit_push(struct ASMGeneratorData *data, const char *argument, const char *comment, ...);
 void emit_pop(struct ASMGeneratorData *data, const char *argument, const char *comment, ...);
 void emit_ret(struct ASMGeneratorData *data, const char *argument, const char *comment, ...);
+void emit_call(struct ASMGeneratorData *data, const char *argument, const char *comment, ...);
+void emit_jump(struct ASMGeneratorData *data, enum OperatorNodes type, const char *label, ...);
 
 #endif // GENERATOR_DSL_H

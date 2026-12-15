@@ -2,7 +2,7 @@ CALL :func2 ; CALL main func
 HLT ; End programm                                                     
 
 :func0 ; корё
-    POP [1] ; func variable боец
+POP [1] ; func variable боец
 
     ; Starts 0 IF block
     ; Left Condition
@@ -16,46 +16,46 @@ HLT ; End programm
 
     ; IF 0 block body
     :if0
+        
         PUSH 1
         POP AX
-        RET ; function корё
+        RET  ; function корё
+        
     ; IF 0 block body end
 
     :endif0
 
     ; End 0 IF block
 
-
+    
     PUSH [1] ; save function arg боец to stack for recursion working
 
     PUSH [1] ; боец
     PUSH 1
     SUB
     CALL :func0 ; корё
-
     POP [1] ; popping saved function arg боец
 
     PUSH AX
     PUSH [1] ; боец
     MUL
     POP AX
-    RET ; function корё
-
+    RET  ; function корё
+    
+    
     PUSH 0 ; func корё auto-ret with default value 0
     POP AX ; func корё auto-ret with default value 0
-    RET ; func корё auto-ret with default value 0
-
+    RET  ; func корё auto-ret with default value 0
+    
 :func2 ; аха
     IN
     POP [3] ; ням
     PUSH [3] ; ням
     CALL :func0 ; корё
     PUSH AX
-    POP [4] ; рез
-    PUSH [4] ; рез
     OUT
-
+    
     PUSH 0 ; func аха auto-ret with default value 0
     POP AX ; func аха auto-ret with default value 0
-    RET ; func аха auto-ret with default value 0
-
+    RET  ; func аха auto-ret with default value 0
+    
