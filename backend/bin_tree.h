@@ -63,6 +63,7 @@ struct BinTree
 };
 
 Node *make_new_node(enum NodeDataType type, int data, Node *left, Node *right);
+Node *make_new_unique_node(enum NodeDataType type, int data, int unique_id, Node *left, Node *right);
 Node *make_number_node(int num);
 Node *make_id_node(int name_id, int unique_id);
 Node *copy_node(Node *node);

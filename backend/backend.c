@@ -7,6 +7,7 @@
 #include "files.h"
 #include "my_string.h"
 #include "asm_generator.h"
+#include "optimizer.h"
 
 int run_compiler_backend(const char *input_filename, const char *output_filename)
 {
@@ -33,8 +34,14 @@ int run_compiler_backend(const char *input_filename, const char *output_filename
 
     struct BinTree tree = {};
     tree.root = ast;
-    tree.n_nodes = count_nodes(ast);
 
+    FLOG("TREE DUMP BEFORE OPTIMIZATIO");
+    tree_dump(&tree, &names_table);
+
+    tree.root = fold_consts(ast);
+    tree.n_nodes = count_nodes(tree.root);
+
+    FLOG("TREE DUMP AFTER OPTIMIZATIO");
     tree_dump(&tree, &names_table);
 
     res = generate_asm_file(output_filename, &tree, &names_table);
