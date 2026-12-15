@@ -260,7 +260,10 @@ static void generate_if_op(struct ASMGeneratorData *data, Node *node)
     assert(node);
     assert(node->type == DT_OP && node->data == (int)NODE_IF);
 
-    fprintf(data->file, "\n%*.s; Starts %zu IF block\n", OFFSET, data->next_if_ind);
+    size_t if_ind = data->next_if_ind;
+    data->next_if_ind++;
+
+    fprintf(data->file, "\n%*.s; Starts %zu IF block\n", OFFSET, if_ind);
 
     Node *cond_node = node->left;
 
@@ -275,16 +278,16 @@ static void generate_if_op(struct ASMGeneratorData *data, Node *node)
     switch ((enum OperatorNodes)cond_node->data)
     {
     case NODE_GT:
-        fprintf(data->file, "%*.sJU :if%zu\n", OFFSET, data->next_if_ind);
+        fprintf(data->file, "%*.sJA :if%zu\n", OFFSET, if_ind);
         break;
     case NODE_LT:
-        fprintf(data->file, "%*.sJB :if%zu\n", OFFSET, data->next_if_ind);
+        fprintf(data->file, "%*.sJB :if%zu\n", OFFSET, if_ind);
         break;
     case NODE_EQ:
-        fprintf(data->file, "%*.sJE :if%zu\n", OFFSET, data->next_if_ind);
+        fprintf(data->file, "%*.sJE :if%zu\n", OFFSET, if_ind);
         break;
     case NODE_NEQ:
-        fprintf(data->file, "%*.sJNE :if%zu\n", OFFSET, data->next_if_ind);
+        fprintf(data->file, "%*.sJNE :if%zu\n", OFFSET, if_ind);
         break;
     default:
         LOG("ERROR: UNDEFINED CONDITION NODE!!!");
@@ -294,22 +297,20 @@ static void generate_if_op(struct ASMGeneratorData *data, Node *node)
     Node *if_else_node = node->right;
     if (if_else_node->right)
     {
-        fprintf(data->file, "\n%*.s; ELSE block body\n", OFFSET);
+        fprintf(data->file, "\n%*.s; ELSE %zu block body\n", OFFSET, if_ind);
         generate_block_body(data, if_else_node->right);
-        fprintf(data->file, "%*.s; ELSE block body end\n\n", OFFSET);
+        fprintf(data->file, "%*.s; ELSE %zu block body end\n\n", OFFSET, if_ind);
     }
 
-    fprintf(data->file, "%*.sJMP :endif%zu\n\n", OFFSET, data->next_if_ind);
+    fprintf(data->file, "%*.sJMP :endif%zu\n\n", OFFSET, if_ind);
 
-    fprintf(data->file, "%*.s; IF block body\n", OFFSET);
-    fprintf(data->file, "%*.s:if%zu\n", OFFSET, data->next_if_ind);
+    fprintf(data->file, "%*.s; IF %zu block body\n", OFFSET, if_ind);
+    fprintf(data->file, "%*.s:if%zu\n", OFFSET, if_ind);
     generate_block_body(data, if_else_node->left);
-    fprintf(data->file, "%*.s; IF block body end\n\n", OFFSET);
+    fprintf(data->file, "%*.s; IF %zu block body end\n\n", OFFSET, if_ind);
 
-    fprintf(data->file, "%*.s:endif%zu\n", OFFSET, data->next_if_ind);
-    fprintf(data->file, "\n%*.s; End %zu IF block\n\n", OFFSET, data->next_if_ind);
-
-    data->next_if_ind++;
+    fprintf(data->file, "%*.s:endif%zu\n", OFFSET, if_ind);
+    fprintf(data->file, "\n%*.s; End %zu IF block\n\n", OFFSET, if_ind);
 }
 
 static void generate_while_op(struct ASMGeneratorData *data, Node *node)
@@ -318,8 +319,11 @@ static void generate_while_op(struct ASMGeneratorData *data, Node *node)
     assert(node);
     assert(node->type == DT_OP && node->data == (int)NODE_WHILE);
 
-    fprintf(data->file, "\n%*.s; Starts %zu WHILE block\n\n", OFFSET, data->next_while_ind);
-    fprintf(data->file, "%*.s:while%zu\n", OFFSET, data->next_while_ind);
+    size_t while_ind = data->next_while_ind;
+    data->next_while_ind++;
+
+    fprintf(data->file, "\n%*.s; Starts %zu WHILE block\n\n", OFFSET, while_ind);
+    fprintf(data->file, "%*.s:while%zu\n", OFFSET, while_ind);
 
     data->depth++;
     Node *cond_node = node->left;
@@ -335,16 +339,16 @@ static void generate_while_op(struct ASMGeneratorData *data, Node *node)
     switch ((enum OperatorNodes)cond_node->data)
     {
     case NODE_GT:
-        fprintf(data->file, "%*.sJU :while%zu_body\n", OFFSET, data->next_while_ind);
+        fprintf(data->file, "%*.sJU :while%zu_body\n", OFFSET, while_ind);
         break;
     case NODE_LT:
-        fprintf(data->file, "%*.sJB :while%zu_body\n", OFFSET, data->next_while_ind);
+        fprintf(data->file, "%*.sJB :while%zu_body\n", OFFSET, while_ind);
         break;
     case NODE_EQ:
-        fprintf(data->file, "%*.sJE :while%zu_body\n", OFFSET, data->next_while_ind);
+        fprintf(data->file, "%*.sJE :while%zu_body\n", OFFSET, while_ind);
         break;
     case NODE_NEQ:
-        fprintf(data->file, "%*.sJNE :while%zu_body\n", OFFSET, data->next_while_ind);
+        fprintf(data->file, "%*.sJNE :while%zu_body\n", OFFSET, while_ind);
         break;
     default:
         LOG("ERROR: UNDEFINED CONDITION NODE!!!");
@@ -352,18 +356,18 @@ static void generate_while_op(struct ASMGeneratorData *data, Node *node)
     }
 
     fprintf(data->file, "\n%*.s; If condition false - end while\n", OFFSET);
-    fprintf(data->file, "%*.sJMP :while%zu_end\n\n", OFFSET, data->next_while_ind);
-    fprintf(data->file, "%*.s:while%zu_body\n", OFFSET, data->next_while_ind);
+    fprintf(data->file, "%*.sJMP :while%zu_end\n\n", OFFSET, while_ind);
+    fprintf(data->file, "%*.s:while%zu_body\n", OFFSET, while_ind);
 
     generate_block_body(data, node->right);
-    fprintf(data->file, "%*.sJMP :while%zu\n\n", OFFSET, data->next_while_ind);
+    fprintf(data->file, "%*.sJMP :while%zu\n\n", OFFSET, while_ind);
 
     data->depth--;
-    fprintf(data->file, "%*.s:while%zu_end\n", OFFSET, data->next_while_ind);
+    fprintf(data->file, "%*.s:while%zu_end\n", OFFSET, while_ind);
 
-    fprintf(data->file, "\n%*.s; End %zu WHILE block\n\n", OFFSET, data->next_while_ind);
+    fprintf(data->file, "\n%*.s; End %zu WHILE block\n\n", OFFSET, while_ind);
 
-    data->next_while_ind++;
+    while_ind++;
 }
 
 #pragma GCC diagnostic pop

@@ -1,0 +1,16 @@
+### AST file, check format on https://github.com/mathusha2023/kihap_lang
+
+(NAMES
+    (0 корё)
+    (1 алексей)
+    (2 борис)
+    (3 сергей)
+    (4 очки)
+    (5 победитель)
+    (6 додянг)
+    (7 додянг2д)
+    (8 лох1)
+    (9 лох2)
+)
+
+(FUNC_STMT (FUNC (FUNC_HEADER (ID 0 0) NIL) (STMT (VAR (ID 1 1) NIL) (STMT (VAR (ID 2 2) NIL) (STMT (VAR (ID 3 3) NIL) (STMT (INPUT (ID 1 1) NIL) (STMT (INPUT (ID 2 2) NIL) (STMT (INPUT (ID 3 3) NIL) (STMT (VAR (ID 4 4) (NUM 0)) (STMT (IF (== (ID 1 1) (NUM 0)) (IF_ELSE (STMT (IF (== (ID 2 2) (NUM 0)) (IF_ELSE (STMT (IF (== (ID 3 3) (NUM 0)) (IF_ELSE (STMT (= (ID 4 4) (NUM 99999)) (STMT (OUTPUT (ID 4 4) NIL) NIL)) (STMT (= (ID 4 4) (NUM 0)) (STMT (OUTPUT (ID 4 4) NIL) NIL)))) NIL) (STMT (= (ID 4 4) (NUM 1)) (STMT (OUTPUT (ID 4 4) NIL) (STMT (VAR (ID 5 5) (/ (* (NUM -1) (ID 3 3)) (ID 2 2))) (STMT (OUTPUT (ID 5 5) NIL) NIL)))))) NIL) (STMT (VAR (ID 6 6) (- (* (ID 2 2) (ID 2 2)) (* (* (NUM 4) (ID 1 1)) (ID 3 3)))) (STMT (IF (< (ID 6 6) (NUM 0)) (IF_ELSE (STMT (= (ID 4 4) (NUM 0)) (STMT (OUTPUT (ID 4 4) NIL) NIL)) NIL)) (STMT (IF (== (ID 6 6) (NUM 0)) (IF_ELSE (STMT (= (ID 4 4) (NUM 1)) (STMT (OUTPUT (ID 4 4) NIL) (STMT (VAR (ID 5 7) (/ (* (NUM -1) (ID 2 2)) (* (NUM 2) (ID 1 1)))) (STMT (OUTPUT (ID 5 7) NIL) NIL)))) NIL)) (STMT (IF (> (ID 6 6) (NUM 0)) (IF_ELSE (STMT (= (ID 4 4) (NUM 2)) (STMT (OUTPUT (ID 4 4) NIL) (STMT (VAR (ID 7 8) (SQRT (ID 6 6) NIL)) (STMT (VAR (ID 8 9) (/ (- (* (NUM -1) (ID 2 2)) (ID 7 8)) (* (NUM 2) (ID 1 1)))) (STMT (VAR (ID 9 10) (/ (+ (* (NUM -1) (ID 2 2)) (ID 7 8)) (* (NUM 2) (ID 1 1)))) (STMT (OUTPUT (ID 8 9) NIL) (STMT (OUTPUT (ID 9 10) NIL) NIL))))))) NIL)) NIL)))))) NIL))))))))) NIL)$

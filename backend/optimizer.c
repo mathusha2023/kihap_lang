@@ -34,7 +34,7 @@ Node *fold_consts(Node *node)
 
     if (are_leafs_numbers(node_left, node_right))
     {
-        return calculate_op(op, node_left->data, node_right ? node_right->data : NULL);
+        return calculate_op(op, node_left->data, node_right ? node_right->data : 0);
     }
 
     if (op == NODE_ADD)

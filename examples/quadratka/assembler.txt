@@ -1,0 +1,222 @@
+CALL :func0 ; CALL main func
+HLT ; End programm                                                     
+
+:func0 ; корё
+    IN
+    POP [1] ; алексей
+    IN
+    POP [2] ; борис
+    IN
+    POP [3] ; сергей
+    PUSH 0
+    POP [4] ; очки
+
+    ; Starts 0 IF block
+    ; Left Condition
+    PUSH [1] ; алексей
+
+    ; Right Condition
+    PUSH 0
+
+    JE :if0
+
+    ; ELSE 0 block body
+        PUSH [2] ; борис
+        PUSH [2] ; борис
+        MUL
+        PUSH 4
+        PUSH [1] ; алексей
+        MUL
+        PUSH [3] ; сергей
+        MUL
+        SUB
+        POP [6] ; додянг
+
+        ; Starts 1 IF block
+        ; Left Condition
+        PUSH [6] ; додянг
+
+        ; Right Condition
+        PUSH 0
+
+        JB :if1
+        JMP :endif1
+
+        ; IF 1 block body
+        :if1
+            PUSH 0
+            POP [4] ; очки
+            PUSH [4] ; очки
+            OUT
+        ; IF 1 block body end
+
+        :endif1
+
+        ; End 1 IF block
+
+
+        ; Starts 2 IF block
+        ; Left Condition
+        PUSH [6] ; додянг
+
+        ; Right Condition
+        PUSH 0
+
+        JE :if2
+        JMP :endif2
+
+        ; IF 2 block body
+        :if2
+            PUSH 1
+            POP [4] ; очки
+            PUSH [4] ; очки
+            OUT
+            PUSH -1
+            PUSH [2] ; борис
+            MUL
+            PUSH 2
+            PUSH [1] ; алексей
+            MUL
+            DIV
+            POP [7] ; победитель
+            PUSH [7] ; победитель
+            OUT
+        ; IF 2 block body end
+
+        :endif2
+
+        ; End 2 IF block
+
+
+        ; Starts 3 IF block
+        ; Left Condition
+        PUSH [6] ; додянг
+
+        ; Right Condition
+        PUSH 0
+
+        JA :if3
+        JMP :endif3
+
+        ; IF 3 block body
+        :if3
+            PUSH 2
+            POP [4] ; очки
+            PUSH [4] ; очки
+            OUT
+            PUSH [6] ; додянг
+            SQRT
+            POP [8] ; додянг2д
+            PUSH -1
+            PUSH [2] ; борис
+            MUL
+            PUSH [8] ; додянг2д
+            SUB
+            PUSH 2
+            PUSH [1] ; алексей
+            MUL
+            DIV
+            POP [9] ; лох1
+            PUSH -1
+            PUSH [2] ; борис
+            MUL
+            PUSH [8] ; додянг2д
+            ADD
+            PUSH 2
+            PUSH [1] ; алексей
+            MUL
+            DIV
+            POP [10] ; лох2
+            PUSH [9] ; лох1
+            OUT
+            PUSH [10] ; лох2
+            OUT
+        ; IF 3 block body end
+
+        :endif3
+
+        ; End 3 IF block
+
+    ; ELSE 0 block body end
+
+    JMP :endif0
+
+    ; IF 0 block body
+    :if0
+
+        ; Starts 4 IF block
+        ; Left Condition
+        PUSH [2] ; борис
+
+        ; Right Condition
+        PUSH 0
+
+        JE :if4
+
+        ; ELSE 4 block body
+            PUSH 1
+            POP [4] ; очки
+            PUSH [4] ; очки
+            OUT
+            PUSH -1
+            PUSH [3] ; сергей
+            MUL
+            PUSH [2] ; борис
+            DIV
+            POP [5] ; победитель
+            PUSH [5] ; победитель
+            OUT
+        ; ELSE 4 block body end
+
+        JMP :endif4
+
+        ; IF 4 block body
+        :if4
+
+            ; Starts 5 IF block
+            ; Left Condition
+            PUSH [3] ; сергей
+
+            ; Right Condition
+            PUSH 0
+
+            JE :if5
+
+            ; ELSE 5 block body
+                PUSH 0
+                POP [4] ; очки
+                PUSH [4] ; очки
+                OUT
+            ; ELSE 5 block body end
+
+            JMP :endif5
+
+            ; IF 5 block body
+            :if5
+                PUSH 99999
+                POP [4] ; очки
+                PUSH [4] ; очки
+                OUT
+            ; IF 5 block body end
+
+            :endif5
+
+            ; End 5 IF block
+
+        ; IF 4 block body end
+
+        :endif4
+
+        ; End 4 IF block
+
+    ; IF 0 block body end
+
+    :endif0
+
+    ; End 0 IF block
+
+
+    PUSH 0 ; func корё auto-ret with default value 0
+    POP AX ; func корё auto-ret with default value 0
+    RET ; func корё auto-ret with default value 0
+

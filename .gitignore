@@ -11,3 +11,5 @@ assembler/
 vm/
 res.baa
 res-debug.baa.txt 
+
+!examples/*/*

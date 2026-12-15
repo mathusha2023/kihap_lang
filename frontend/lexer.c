@@ -302,7 +302,8 @@ static int check_utf8_char(uint32_t c)
 {
     int is_rus = (c >= 0x0410 && c <= 0x044F) || c == 0x0401 || c == 0x0451; // А-Я, а-я, Ё, ё
     int is_eng = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
-    return is_rus || is_eng || c == '_' || c == '-';
+    int is_num = '0' <= c && c <= '9';
+    return is_rus || is_eng || is_num || c == '_' || c == '-';
 }
 
 static int get_variable_id(const char *s, struct NamesTable *symb_table)
