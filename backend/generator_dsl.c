@@ -62,6 +62,9 @@ void emit_call(struct ASMGeneratorData *data, const char *argument, const char *
     va_end(args);
 }
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wswitch-enum"
+
 // по умолчанию (если неизвестный тип оператора) создаст обычный JMP
 void emit_jump(struct ASMGeneratorData *data, enum OperatorNodes type, const char *label, ...)
 {
@@ -92,6 +95,8 @@ void emit_jump(struct ASMGeneratorData *data, enum OperatorNodes type, const cha
 
     va_end(args);
 }
+
+#pragma GCC diagnostic pop
 
 void emit_msg(struct ASMGeneratorData *data, const char *message, ...)
 {

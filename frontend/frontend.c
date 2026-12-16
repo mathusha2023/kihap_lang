@@ -128,6 +128,8 @@ static void dump_node_to_file(FILE *file, Node *node)
         break;
     case DT_OP:
         fprintf(file, "%s ", get_str_operator_node((enum OperatorNodes)node->data));
+        if (is_unique_id_operator((enum OperatorNodes)node->data))
+            fprintf(file, "%d ", node->unique_id);
         break;
     case DT_STMT:
         fprintf(file, "%s ", get_str_statement_node((enum StatementNodes)node->data));

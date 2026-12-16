@@ -73,7 +73,9 @@ struct ParserData
     struct NamesTable *names_table;
     struct SymbolTable *symbol_table;
     size_t index;
-    int loop_depth;
+    int last_loop_id; // 0 - вне цикла
+    int next_if_id;
+    int next_loop_id; // поэтому здесь начинается с 1
 };
 
 #define check_error(node) \
@@ -134,5 +136,7 @@ Node *make_node_by_token(struct Token *token);
 
 const char *get_str_statement_node(enum StatementNodes node);
 const char *get_str_operator_node(enum OperatorNodes node);
+
+int is_unique_id_operator(enum OperatorNodes op);
 
 #endif // PARSER_H

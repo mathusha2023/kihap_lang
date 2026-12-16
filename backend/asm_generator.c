@@ -227,8 +227,7 @@ static void generate_if_op(struct ASMGeneratorData *data, Node *node)
     assert(node);
     assert(node->type == DT_OP && node->data == (int)NODE_IF);
 
-    size_t if_ind = data->next_if_ind;
-    data->next_if_ind++;
+    int if_ind = node->unique_id;
 
     BLANK_LINE();
     EMIT_MSG("; Starts %zu IF block", if_ind);
@@ -277,8 +276,7 @@ static void generate_while_op(struct ASMGeneratorData *data, Node *node)
     assert(node);
     assert(node->type == DT_OP && node->data == (int)NODE_WHILE);
 
-    size_t while_ind = data->next_while_ind;
-    data->next_while_ind++;
+    int while_ind = node->unique_id;
 
     BLANK_LINE();
 

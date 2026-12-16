@@ -11,6 +11,11 @@
 
 Node *make_new_node(enum NodeDataType type, int data, Node *left, Node *right)
 {
+    return make_new_unique_node(type, data, -1, left, right);
+}
+
+Node *make_new_unique_node(enum NodeDataType type, int data, int unique_id, Node *left, Node *right)
+{
     Node *new_node = (Node *)allocate(sizeof(Node));
     if (!new_node)
     {
@@ -20,9 +25,9 @@ Node *make_new_node(enum NodeDataType type, int data, Node *left, Node *right)
 
     new_node->type = type;
     new_node->data = data;
+    new_node->unique_id = unique_id;
     new_node->left = left;
     new_node->right = right;
-    new_node->unique_id = -1;
 
     return new_node;
 }
@@ -33,7 +38,7 @@ Node *copy_node(Node *node)
     if (!node)
         return NULL;
 
-    return make_new_node(node->type, node->data, copy_node(node->left), copy_node(node->right));
+    return make_new_unique_node(node->type, node->data, node->unique_id, copy_node(node->left), copy_node(node->right));
 }
 
 size_t count_tree_size(struct BinTree *tree)

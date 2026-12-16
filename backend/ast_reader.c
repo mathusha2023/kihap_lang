@@ -170,6 +170,15 @@ Node *op(struct ReaderData *data)
 
     skip_spaces(data);
 
+    size_t old_ind = data->index;
+    int unique_id = string_to_num(data->string, &data->index);
+
+    if (old_ind != data->index)
+    {
+        skip_spaces(data);
+        op_node->unique_id = unique_id;
+    }
+
     Node *child_left = child(data);
 
     skip_spaces(data);
@@ -344,4 +353,9 @@ const char *get_str_statement_node(enum StatementNodes node)
 const char *get_str_operator_node(enum OperatorNodes node)
 {
     return STR_OPERATOR_NODES[node];
+}
+
+int is_unique_id_operator(enum OperatorNodes op)
+{
+    return op == NODE_IF || op == NODE_IF_ELSE || op == NODE_WHILE || op == NODE_BREAK;
 }

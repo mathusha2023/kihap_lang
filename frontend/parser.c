@@ -20,7 +20,9 @@ Node *grammar(struct Token *tokens, size_t count, struct NamesTable *names_table
         .names_table = names_table,
         .symbol_table = symbol_table,
         .index = 0,
-        .loop_depth = 0,
+        .last_loop_id = 0, // 0 - вне цикла
+        .next_if_id = 1,
+        .next_loop_id = 1, // поэтому здесь начинаем с 1
     };
 
     Node *result = program(&data);
@@ -163,6 +165,8 @@ Node *if_else(struct ParserData *data)
     Node *if_node = make_node_by_token(&curr_token);
     data->index++;
 
+    if_node->unique_id = data->next_if_id++;
+
     if (!is_left_bracket)
         return NULL;
     data->index++;
@@ -187,7 +191,7 @@ Node *if_else(struct ParserData *data)
     }
 
     if_node->left = eq;
-    if_node->right = make_new_node(DT_OP, (enum OperatorNodes)NODE_IF_ELSE, if_block, else_block);
+    if_node->right = make_new_unique_node(DT_OP, (enum OperatorNodes)NODE_IF_ELSE, if_node->unique_id, if_block, else_block);
     return if_node;
 }
 
@@ -201,6 +205,8 @@ Node *while_loop(struct ParserData *data)
     Node *while_op = make_node_by_token(&curr_token);
     data->index++;
 
+    while_op->unique_id = data->next_loop_id++;
+
     if (!is_left_bracket)
         return NULL;
     data->index++;
@@ -212,9 +218,11 @@ Node *while_loop(struct ParserData *data)
         return NULL;
     data->index++;
 
-    data->loop_depth++;
+    int prev_loop_id = data->last_loop_id;
+
+    data->last_loop_id = while_op->unique_id;
     Node *wh_block_node = block(data);
-    data->loop_depth--;
+    data->last_loop_id = prev_loop_id;
     check_error(wh_block_node);
 
     while_op->left = eq;
@@ -416,11 +424,13 @@ Node *break_loop(struct ParserData *data)
     if (!is_break)
         return NULL;
 
-    if (!data->loop_depth)
+    // 0 - вне цикла
+    if (!data->last_loop_id)
         return NULL;
 
     Node *op_node = make_node_by_token(&curr_token);
     data->index++;
+    op_node->unique_id = data->last_loop_id;
 
     return op_node;
 }
@@ -658,4 +668,9 @@ const char *get_str_statement_node(enum StatementNodes node)
 const char *get_str_operator_node(enum OperatorNodes node)
 {
     return STR_OPERATOR_NODES[node];
+}
+
+int is_unique_id_operator(enum OperatorNodes op)
+{
+    return op == NODE_IF || op == NODE_IF_ELSE || op == NODE_WHILE || op == NODE_BREAK;
 }

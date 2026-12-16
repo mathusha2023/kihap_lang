@@ -51,7 +51,7 @@ typedef struct Node
 {
     enum NodeDataType type;
     int data;
-    int unique_id; // только для переменных и функций (DT_ID)
+    int unique_id; // для переменных и функций (DT_ID) и для if и циклов (+break)
     Node *left;
     Node *right;
 } Node;
@@ -63,6 +63,7 @@ struct BinTree
 };
 
 Node *make_new_node(enum NodeDataType type, int data, Node *left, Node *right);
+Node *make_new_unique_node(enum NodeDataType type, int data, int unique_id, Node *left, Node *right);
 Node *copy_node(Node *node);
 
 size_t count_tree_size(struct BinTree *tree);

@@ -106,4 +106,6 @@ struct Name get_name_by_id(struct NamesTable *names_table, int id);
 const char *get_str_statement_node(enum StatementNodes node);
 const char *get_str_operator_node(enum OperatorNodes node);
 
+int is_unique_id_operator(enum OperatorNodes op);
+
 #endif // AST_READRE_H

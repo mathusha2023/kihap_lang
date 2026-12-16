@@ -10,8 +10,6 @@ struct ASMGeneratorData
     FILE *file;
     Node *ast_root;
     struct NamesTable *names_table;
-    size_t next_if_ind;
-    size_t next_while_ind;
     int depth; // int для формата fprintf'a
     int curr_func_id;
     struct Name curr_func_name;

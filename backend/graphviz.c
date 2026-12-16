@@ -7,6 +7,7 @@
 #include "config.h"
 
 static void draw_node(Node *node, FILE *file, struct NamesTable *names_table);
+static void print_op(FILE *file, Node *node);
 static const char *graph_get_str_operator_node(enum OperatorNodes node);
 
 int write_graph(struct BinTree *tree, const char *filename, struct NamesTable *names_table)
@@ -74,8 +75,7 @@ static void draw_node(Node *node, FILE *file, struct NamesTable *names_table)
                 node, NODE_FONT_SIZE, NODE_FONT_COLOR, tree_get_str_node_data_type(node->type), get_str_statement_node((enum StatementNodes)node->data), STMT_FILL_COLOR, STMT_COLOR);
         break;
     case DT_OP:
-        fprintf(file, "  V%p [fontsize=%d; fontcolor=\"%s\"; label = \"{type = %s | %s}\"; fillcolor=\"%s\"; color=\"%s\"]\n",
-                node, NODE_FONT_SIZE, NODE_FONT_COLOR, tree_get_str_node_data_type(node->type), graph_get_str_operator_node((enum OperatorNodes)node->data), OP_FILL_COLOR, OP_COLOR);
+        print_op(file, node);
         break;
     case DT_ERROR:
         fprintf(file, "  V%p [fontsize=%d; fontcolor=\"%s\"; label = \"{type = %s |%d}\"; fillcolor=\"%s\"; color=\"%s\"]\n",
@@ -98,6 +98,24 @@ static void draw_node(Node *node, FILE *file, struct NamesTable *names_table)
         draw_node(node->right, file, names_table);
         fprintf(file, "  V%p -> V%p [fontsize=%d; fontcolor=\"%s\"; label=\"%s\"; color=\"%s\";]\n",
                 node, node->right, ARROW_HINT_FONT_SIZE, RIGHT_EDGE_COLOR, "R", RIGHT_EDGE_COLOR);
+    }
+}
+
+static void print_op(FILE *file, Node *node)
+{
+    assert(node->type == DT_OP);
+
+    if (is_unique_id_operator((enum OperatorNodes)node->data))
+    {
+        fprintf(file, "  V%p [fontsize=%d; fontcolor=\"%s\"; label = \"{type = %s | %s [%d]}\"; fillcolor=\"%s\"; color=\"%s\"]\n",
+                node, NODE_FONT_SIZE, NODE_FONT_COLOR, tree_get_str_node_data_type(node->type),
+                graph_get_str_operator_node((enum OperatorNodes)node->data), node->unique_id, OP_FILL_COLOR, OP_COLOR);
+    }
+    else
+    {
+        fprintf(file, "  V%p [fontsize=%d; fontcolor=\"%s\"; label = \"{type = %s | %s}\"; fillcolor=\"%s\"; color=\"%s\"]\n",
+                node, NODE_FONT_SIZE, NODE_FONT_COLOR, tree_get_str_node_data_type(node->type),
+                graph_get_str_operator_node((enum OperatorNodes)node->data), OP_FILL_COLOR, OP_COLOR);
     }
 }
 

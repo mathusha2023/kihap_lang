@@ -36,8 +36,6 @@ const int BLOCK_OFFSET = 4;
 #define EMIT_IN() EMIT_MSG("IN");
 #define EMIT_OUT() EMIT_MSG("OUT")
 
-#define EMIT_BREAK() LOG("Когда-нибудь тут появится бриаке!")
-
 #define EMIT_FUNC() EMIT_MSG(":func%d ; %s\n", header->left->unique_id, NAME(header->left->data))
 
 #define EMIT_CALL() emit_call(data, ":func%d", "%s", node->left->unique_id, NAME(node->left->data))
@@ -56,6 +54,12 @@ const int BLOCK_OFFSET = 4;
 #define EMIT_JMP(label, ...) emit_jump(data, NODE_CALL, label, ##__VA_ARGS__)
 
 #define EMIT_LABEL(label, ...) EMIT_MSG(label, ##__VA_ARGS__)
+
+#define EMIT_BREAK()                     \
+    {                                    \
+        int while_ind = node->unique_id; \
+        EMIT_JMP(WHILE_END_LABEL);       \
+    }
 
 #define EMIT_HLT() EMIT_MSG("HLT ; End programm")
 
