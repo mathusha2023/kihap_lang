@@ -88,7 +88,11 @@ static void draw_node(Node *node, FILE *file, struct NamesTable *names_table)
 
     if (node->left)
     {
-        draw_node(node->left, file, names_table);
+        if (node->type == DT_STMT && node->data == (int)NODE_FUNC_HEADER)
+            fprintf(file, "  V%p [fontsize=%d; fontcolor=\"%s\"; label = \"{type = %s | name_id = %d | %s [%d] }\"; fillcolor=\"%s\"; color=\"%s\"]\n",
+                    node->left, NODE_FONT_SIZE, NODE_FONT_COLOR, tree_get_str_node_data_type(node->left->type), node->left->data, get_name_by_id(names_table, node->left->data).name, node->left->unique_id, FUNC_CAPTION_FILL_COLOR, FUNC_CAPTION_COLOR);
+        else
+            draw_node(node->left, file, names_table);
         fprintf(file, "  V%p -> V%p [fontsize=%d; fontcolor=\"%s\"; label=\"%s\"; color=\"%s\";]\n",
                 node, node->left, ARROW_HINT_FONT_SIZE, LEFT_EDGE_COLOR, "L", LEFT_EDGE_COLOR);
     }

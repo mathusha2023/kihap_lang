@@ -30,8 +30,8 @@ struct SymbolTable
     struct Symbol table[MAX_SYMBOLS_COUNT];
     size_t sym_count;
     unsigned curr_depth;
-    int next_unique_id;
-    int unique_name_ids[MAX_SYMBOLS_COUNT];
+    int next_unique_func_id;
+    int next_unique_arg_id;
 };
 
 struct Symbol *add_function(struct SymbolTable *st, int name_id, int param_count);

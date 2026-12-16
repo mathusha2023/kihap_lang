@@ -15,6 +15,9 @@ static const char *STMT_COLOR = "#1ee5e5";
 static const char *OP_FILL_COLOR = "#fce3fd";
 static const char *OP_COLOR = "#c71ee5";
 
+static const char *FUNC_CAPTION_FILL_COLOR = "#f2e6c2";
+static const char *FUNC_CAPTION_COLOR = "#f5e213";
+
 static const char *ERROR_FILL_COLOR = "#fde3e3";
 static const char *ERROR_COLOR = "#e51e1e";
 

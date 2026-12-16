@@ -1,19 +1,39 @@
 #include "scopes.h"
 #include <assert.h>
 
-static struct Symbol *add_symbol(struct SymbolTable *st, int name_id, enum SymbolTypes type, int param_count);
 static int get_symbol(struct SymbolTable *st, int name_id, enum SymbolTypes type, int param_count);
 
+// добавляет функцию в таблицу имен и обнуляет счетчик уникальный айди переменных
 struct Symbol *add_function(struct SymbolTable *st, int name_id, int param_count)
 {
     assert(st);
-    return add_symbol(st, name_id, ST_FUNC, param_count);
+
+    struct Symbol symb = {
+        .name_id = name_id,
+        .unique_id = st->next_unique_func_id++,
+        .type = ST_FUNC,
+        .param_count = param_count,
+        .scope_depth = st->curr_depth,
+    };
+    st->next_unique_arg_id = 0;
+
+    st->table[st->sym_count] = symb;
+    return st->table + st->sym_count++;
 }
 
 struct Symbol *add_variable(struct SymbolTable *st, int name_id)
 {
     assert(st);
-    return add_symbol(st, name_id, ST_VAR, 0);
+
+    struct Symbol symb = {
+        .name_id = name_id,
+        .unique_id = st->next_unique_arg_id++,
+        .type = ST_VAR,
+        .scope_depth = st->curr_depth,
+    };
+
+    st->table[st->sym_count] = symb;
+    return st->table + st->sym_count++;
 }
 
 // возвращает уникальный айди переменной если нашлась, а иначе -1
@@ -64,24 +84,6 @@ void prev_scope(struct SymbolTable *st)
 const char *get_str_symbol_type(enum SymbolTypes type)
 {
     return STR_SYMBOL_TYPES[type];
-}
-
-static struct Symbol *add_symbol(struct SymbolTable *st, int name_id, enum SymbolTypes type, int param_count)
-{
-    assert(st);
-
-    st->unique_name_ids[st->next_unique_id] = name_id;
-
-    struct Symbol symb = {
-        .name_id = name_id,
-        .unique_id = st->next_unique_id++,
-        .type = type,
-        .param_count = param_count,
-        .scope_depth = st->curr_depth,
-    };
-
-    st->table[st->sym_count] = symb;
-    return st->table + st->sym_count++;
 }
 
 static int get_symbol(struct SymbolTable *st, int name_id, enum SymbolTypes type, int param_count)
