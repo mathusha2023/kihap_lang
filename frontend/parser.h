@@ -9,14 +9,14 @@ enum StatementNodes
     NODE_STATEMENT,
     NODE_FUNC_STATEMENT,
     NODE_FUNC_HEADER,
-    // NODE_ARGS,
+    NODE_FUNC_ARG,
 };
 
 static const char *STR_STATEMENT_NODES[] = {
     "STMT",
     "FUNC_STMT",
     "FUNC_HEADER",
-    // "NODE_ARGS",
+    "FUNC_ARG",
 };
 
 enum OperatorNodes
@@ -109,16 +109,19 @@ struct ParserData
 #define is_while (curr_token.token_type == TT_OP && curr_token.data == (int)OP_WHILE)
 #define is_break (curr_token.token_type == TT_OP && curr_token.data == (int)OP_BREAK)
 #define is_func (curr_token.token_type == TT_OP && curr_token.data == (int)OP_FUNC)
+#define is_args_devider (curr_token.token_type == TT_OP && curr_token.data == (int)OP_ARGS_DEVIDER)
 
 Node *grammar(struct Token *tokens, size_t count, struct NamesTable *names_table, struct SymbolTable *symbol_table);
 Node *program(struct ParserData *data);
 Node *func(struct ParserData *data);
+Node *func_params(struct ParserData *data, int *param_count);
 Node *block(struct ParserData *data);
 Node *if_else(struct ParserData *data);
 Node *while_loop(struct ParserData *data);
 Node *op(struct ParserData *data);
 Node *assignation(struct ParserData *data);
 Node *call(struct ParserData *data);
+Node *func_args(struct ParserData *data, int *args_count);
 Node *init(struct ParserData *data);
 Node *input(struct ParserData *data);
 Node *output(struct ParserData *data);

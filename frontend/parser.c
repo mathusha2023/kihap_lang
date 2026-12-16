@@ -79,18 +79,16 @@ Node *func(struct ParserData *data)
         return NULL;
     data->index++;
 
-    Node *arg_node = id(data);
+    struct Symbol *sym = add_function(data->symbol_table, func_name->data, 0);
 
-    struct Symbol sym = add_function(data->symbol_table, func_name->data, 1 - !arg_node);
-    func_name->unique_id = sym.unique_id;
+    int param_count = 0;
 
-    if (sym.param_count)
-    {
-        data->symbol_table->curr_depth++;
-        struct Symbol sym2 = add_variable(data->symbol_table, arg_node->data);
-        arg_node->unique_id = sym2.unique_id;
-        data->symbol_table->curr_depth--;
-    }
+    data->symbol_table->curr_depth++;
+    Node *arg_node = func_params(data, &param_count);
+    data->symbol_table->curr_depth--;
+
+    func_name->unique_id = sym->unique_id;
+    sym->param_count = param_count;
 
     Node *func_body = block(data);
     check_error(func_body);
@@ -99,6 +97,27 @@ Node *func(struct ParserData *data)
     Node *func_node = make_new_node(DT_OP, NODE_FUNC, func_header, func_body);
 
     return make_new_node(DT_STMT, NODE_FUNC_STATEMENT, func_node, NULL);
+}
+
+Node *func_params(struct ParserData *data, int *param_count)
+{
+    assert(data);
+
+    Node *first_param = id(data);
+    check_error(first_param);
+
+    struct Symbol *symb = add_variable(data->symbol_table, first_param->data);
+    first_param->unique_id = symb->unique_id;
+
+    (*param_count)++;
+    Node *func_args_node = make_new_node(DT_STMT, (int)NODE_FUNC_ARG, first_param, NULL);
+
+    if (is_args_devider)
+    {
+        data->index++;
+        func_args_node->right = func_params(data, param_count);
+    }
+    return func_args_node;
 }
 
 Node *block(struct ParserData *data)
@@ -288,7 +307,7 @@ Node *assignation(struct ParserData *data)
     int variable_id = get_variable(data->symbol_table, res1->data);
     if (variable_id < 0)
     {
-        name_not_found_message(data, res1->data);
+        var_not_found_message(data, res1->data);
         return NULL;
     }
 
@@ -317,14 +336,13 @@ Node *call(struct ParserData *data)
     data->index++;
 
     // нет проверки check_error, так как аргументов может и не быть
-    Node *args_node = expression(data);
+    int args_count = 0;
+    Node *args_node = func_args(data, &args_count);
 
-    int n_args = 1 - !args_node;
-
-    int unique_id = get_function(data->symbol_table, id_node->data, n_args);
+    int unique_id = get_function(data->symbol_table, id_node->data, args_count);
     if (unique_id < 0)
     {
-        name_not_found_message(data, id_node->data);
+        func_not_found_message(data, id_node->data, args_count);
         return NULL;
     }
 
@@ -333,6 +351,24 @@ Node *call(struct ParserData *data)
     call_node->left = id_node;
     call_node->right = args_node;
     return call_node;
+}
+
+Node *func_args(struct ParserData *data, int *args_count)
+{
+    assert(data);
+
+    Node *first_arg = expression(data);
+    check_error(first_arg);
+
+    (*args_count)++;
+    Node *func_args_node = make_new_node(DT_STMT, (int)NODE_FUNC_ARG, first_arg, NULL);
+
+    if (is_args_devider)
+    {
+        data->index++;
+        func_args_node->right = func_args(data, args_count);
+    }
+    return func_args_node;
 }
 
 Node *init(struct ParserData *data)
@@ -363,8 +399,8 @@ Node *init(struct ParserData *data)
         return NULL;
     }
 
-    struct Symbol symb = add_variable(data->symbol_table, id_node->data);
-    id_node->unique_id = symb.unique_id;
+    struct Symbol *symb = add_variable(data->symbol_table, id_node->data);
+    id_node->unique_id = symb->unique_id;
 
     var_node->left = id_node;
     var_node->right = exp_node;
@@ -528,7 +564,7 @@ Node *factor(struct ParserData *data)
         int unique_id = get_variable(data->symbol_table, res->data);
         if (unique_id < 0)
         {
-            name_not_found_message(data, res->data);
+            var_not_found_message(data, res->data);
             return NULL;
         }
 

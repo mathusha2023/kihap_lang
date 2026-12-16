@@ -34,8 +34,8 @@ struct SymbolTable
     int unique_name_ids[MAX_SYMBOLS_COUNT];
 };
 
-struct Symbol add_function(struct SymbolTable *st, int name_id, int param_count);
-struct Symbol add_variable(struct SymbolTable *st, int name_id);
+struct Symbol *add_function(struct SymbolTable *st, int name_id, int param_count);
+struct Symbol *add_variable(struct SymbolTable *st, int name_id);
 int get_function(struct SymbolTable *st, int name_id, int param_count);
 int get_variable(struct SymbolTable *st, int name_id);
 void next_scope(struct SymbolTable *st);

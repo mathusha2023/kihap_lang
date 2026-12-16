@@ -6,7 +6,7 @@
 
 typedef struct Node Node;
 
-const size_t STATEMENT_NODES_COUNT = 3;
+const size_t STATEMENT_NODES_COUNT = 4;
 const size_t OPERATOR_NODES_COUNT = 20;
 
 enum StatementNodes
@@ -14,14 +14,14 @@ enum StatementNodes
     NODE_STATEMENT,
     NODE_FUNC_STATEMENT,
     NODE_FUNC_HEADER,
-    // NODE_ARGS,
+    NODE_FUNC_ARG,
 };
 
 static const char *STR_STATEMENT_NODES[] = {
     "STMT",
     "FUNC_STMT",
     "FUNC_HEADER",
-    // "NODE_ARGS",
+    "FUNC_ARG",
 };
 
 enum OperatorNodes
