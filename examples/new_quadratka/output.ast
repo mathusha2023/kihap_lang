@@ -1,0 +1,15 @@
+### AST file, check format on https://github.com/mathusha2023/kihap_lang
+
+(NAMES
+    (0 поединок-на-улице)
+    (1 борис)
+    (2 сергей)
+    (3 постелить-додянг)
+    (4 алекс)
+    (5 судья)
+    (6 корё)
+    (7 додянг)
+    (8 додянг2д)
+)
+
+(FUNC_STMT (FUNC (FUNC_HEADER (ID 0 0) (FUNC_FRAME_INFO (NUM 2) (FUNC_ARG (ID 1 0) (FUNC_ARG (ID 2 1) NIL)))) (STMT (IF 1 (== (ID 1 0) (NUM 0)) (IF_ELSE 1 (STMT (IF 2 (== (ID 2 1) (NUM 0)) (IF_ELSE 2 (STMT (OUTPUT (NUM 9999) NIL) NIL) (STMT (OUTPUT (NUM 0) NIL) NIL))) (STMT (RET NIL NIL) NIL)) NIL)) (STMT (OUTPUT (NUM 1) NIL) (STMT (OUTPUT (/ (* (NUM -1) (ID 2 1)) (ID 1 0)) NIL) NIL)))) (FUNC_STMT (FUNC (FUNC_HEADER (ID 3 1) (FUNC_FRAME_INFO (NUM 3) (FUNC_ARG (ID 4 0) (FUNC_ARG (ID 1 1) (FUNC_ARG (ID 5 2) NIL))))) (STMT (RET (- (* (ID 1 1) (ID 1 1)) (* (* (NUM 4) (ID 4 0)) (ID 5 2))) NIL) NIL)) (FUNC_STMT (FUNC (FUNC_HEADER (ID 6 2) (FUNC_FRAME_INFO (NUM 5) NIL)) (STMT (VAR (ID 4 0) (INPUT NIL NIL)) (STMT (VAR (ID 1 1) (INPUT NIL NIL)) (STMT (VAR (ID 5 2) (INPUT NIL NIL)) (STMT (IF 3 (== (ID 4 0) (NUM 0)) (IF_ELSE 3 (STMT (RET (CALL (ID 0 0) (FUNC_ARG (ID 1 1) (FUNC_ARG (ID 5 2) NIL))) NIL) NIL) NIL)) (STMT (VAR (ID 7 3) (CALL (ID 3 1) (FUNC_ARG (ID 4 0) (FUNC_ARG (ID 1 1) (FUNC_ARG (ID 5 2) NIL))))) (STMT (IF 4 (< (ID 7 3) (NUM 0)) (IF_ELSE 4 (STMT (OUTPUT (NUM 0) NIL) (STMT (RET NIL NIL) NIL)) NIL)) (STMT (IF 5 (== (ID 7 3) (NUM 0)) (IF_ELSE 5 (STMT (OUTPUT (NUM 1) NIL) (STMT (OUTPUT (/ (* (NUM -1) (ID 1 1)) (* (NUM 2) (ID 4 0))) NIL) (STMT (RET NIL NIL) NIL))) NIL)) (STMT (VAR (ID 8 4) (SQRT (ID 7 3) NIL)) (STMT (OUTPUT (NUM 2) NIL) (STMT (OUTPUT (/ (- (* (NUM -1) (ID 1 1)) (ID 8 4)) (* (NUM 2) (ID 4 0))) NIL) (STMT (OUTPUT (/ (+ (* (NUM -1) (ID 1 1)) (ID 8 4)) (* (NUM 2) (ID 4 0))) NIL) NIL)))))))))))) NIL)))$

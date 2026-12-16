@@ -16,8 +16,6 @@ const int BLOCK_OFFSET = 4;
 #define WHILE_BODY_LABEL ":while%zu_body", while_ind
 #define WHILE_END_LABEL ":while%zu_end", while_ind
 
-#define CURR_FUNC_HAS_ARGS data->curr_func_arg_id >= 0
-
 #define EMIT_MSG(text, ...) emit_msg(data, text, ##__VA_ARGS__)
 #define BLANK_LINE() EMIT_MSG("")
 
@@ -38,16 +36,54 @@ const int BLOCK_OFFSET = 4;
 
 #define EMIT_FUNC() EMIT_MSG(":func%d ; %s\n", header->left->unique_id, NAME(header->left->data))
 
+#define EMIT_FRAME_OFFSET(node)                                              \
+    {                                                                        \
+        EMIT_PUSH("DX", "Base offset");                                      \
+        EMIT_PUSH("%d", "Var %s offset", node->unique_id, NAME(node->data)); \
+        EMIT_ADD();                                                          \
+        EMIT_POP("CX", "");                                                  \
+    }
+
+#define EMIT_PUSH_FRAME()                                               \
+    {                                                                   \
+        EMIT_PUSH("DX", "");                                            \
+        EMIT_PUSH("%d", "func frame size", data->curr_func_frame_size); \
+        EMIT_ADD();                                                     \
+        EMIT_POP("DX", "Move DX to the start of new frame");            \
+    }
+
+#define EMIT_POP_FRAME()                                                \
+    {                                                                   \
+        EMIT_PUSH("DX", "");                                            \
+        EMIT_PUSH("%d", "func frame size", data->curr_func_frame_size); \
+        EMIT_SUB();                                                     \
+        EMIT_POP("DX", "Move DX to the start of prev frame");           \
+    }
+
 #define EMIT_CALL() emit_call(data, ":func%d", "%s", node->left->unique_id, NAME(node->left->data))
 #define EMIT_CALL_MAIN() emit_call(data, ":func%d", "CALL main func", last_func_id)
 
 #define PUSH_NUM_NODE() EMIT_PUSH("%d", "", node->data)
-#define PUSH_VAR_NODE() EMIT_PUSH("[%d]", "%s", node->unique_id, NAME(node->data))
+#define PUSH_VAR_NODE()                            \
+    {                                              \
+        EMIT_FRAME_OFFSET(node);                   \
+        EMIT_PUSH("[CX]", "%s", NAME(node->data)); \
+    }
 
-#define ASSIGN()                                                               \
-    {                                                                          \
-        generate_op(data, node->right);                                        \
-        EMIT_POP("[%d]", "%s", node->left->unique_id, NAME(node->left->data)); \
+#define EMIT_PUSH_ARG(ind)         \
+    {                              \
+        EMIT_PUSH("DX", "");       \
+        EMIT_PUSH("%zu", "", ind); \
+        EMIT_ADD();                \
+        EMIT_POP("CX", "");        \
+        EMIT_POP("[CX]", "");      \
+    }
+
+#define ASSIGN()                                        \
+    {                                                   \
+        generate_op(data, node->right);                 \
+        EMIT_FRAME_OFFSET(node->left);                  \
+        EMIT_POP("[CX]", "%s", NAME(node->left->data)); \
     }
 
 #define EMIT_JUMP(type, label, ...) emit_jump(data, type, label, ##__VA_ARGS__)

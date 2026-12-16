@@ -20,6 +20,7 @@ Node *grammar(struct Token *tokens, size_t count, struct NamesTable *names_table
         .names_table = names_table,
         .symbol_table = symbol_table,
         .index = 0,
+        .curr_func_frame_size = 0,
         .last_loop_id = 0, // 0 - вне цикла
         .next_if_id = 1,
         .next_loop_id = 1, // поэтому здесь начинаем с 1
@@ -51,7 +52,8 @@ Node *program(struct ParserData *data)
         additional_node = &((*additional_node)->right);
     }
 
-    if (last_func->left->left->right)
+    // func_stmt -> func -> func_header -> func_frame_info -> {func_arg}?
+    if (last_func->left->left->right->right)
     {
         return NULL;
     }
@@ -87,13 +89,17 @@ Node *func(struct ParserData *data)
     Node *arg_node = func_params(data, &param_count);
     data->symbol_table->curr_depth--;
 
+    data->curr_func_frame_size = (size_t)param_count;
+
     func_name->unique_id = sym->unique_id;
     sym->param_count = param_count;
 
     Node *func_body = block(data);
     check_error(func_body);
 
-    Node *func_header = make_new_node(DT_STMT, NODE_FUNC_HEADER, func_name, arg_node);
+    Node *func_frame_info = make_new_node(DT_STMT, NODE_FUNC_FRAME_INFO,
+                                          make_number_node((int)data->curr_func_frame_size), arg_node);
+    Node *func_header = make_new_node(DT_STMT, NODE_FUNC_HEADER, func_name, func_frame_info);
     Node *func_node = make_new_node(DT_OP, NODE_FUNC, func_header, func_body);
 
     return make_new_node(DT_STMT, NODE_FUNC_STATEMENT, func_node, NULL);
@@ -404,6 +410,7 @@ Node *init(struct ParserData *data)
 
     var_node->left = id_node;
     var_node->right = exp_node;
+    data->curr_func_frame_size++;
     return var_node;
 }
 

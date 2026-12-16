@@ -80,19 +80,14 @@ int generate_func_asm(struct ASMGeneratorData *data, Node *node)
     assert(node->type == DT_OP && node->data == (int)NODE_FUNC);
 
     Node *header = node->left;
+    Node *frame_info = header->right;
+    assert(frame_info->left);
 
     data->curr_func_id = header->left->unique_id;
     data->curr_func_name = get_name_by_id(data->names_table, header->left->data);
-    data->curr_func_arg_id = header->right ? header->right->unique_id : -1;
+    data->curr_func_frame_size = frame_info->left->data;
 
     EMIT_FUNC();
-
-    if (header->right)
-    {
-        data->depth++;
-        EMIT_POP("[%d]", "func variable %s", header->right->unique_id, NAME(header->right->data));
-        data->depth--;
-    }
 
     generate_block_body(data, node->right);
     data->depth++; // увеличение для базового ретерна на том же уровне что и тело функции
@@ -128,16 +123,21 @@ void generate_op(struct ASMGeneratorData *data, Node *node)
     assert(data);
     assert(node);
 
+    BLANK_LINE();
+
     switch (node->type)
     {
     case DT_NUM:
+        EMIT_MSG("; Pushing number %d...", node->data);
         PUSH_NUM_NODE();
         break;
     case DT_ID:
+        EMIT_MSG("; Pushing variable %s...", NAME(node->data));
         PUSH_VAR_NODE();
         break;
     case DT_OP:
     {
+        EMIT_MSG("; Pushing op %s", get_str_operator_node((enum OperatorNodes)node->data));
         switch ((enum OperatorNodes)node->data)
         {
         case NODE_VAR:
@@ -219,6 +219,8 @@ void generate_op(struct ASMGeneratorData *data, Node *node)
         LOG("AAKJLHKJHD POLNAYA ZHOPA CHTOOOOOO");
         return;
     }
+
+    BLANK_LINE();
 }
 
 static void generate_if_op(struct ASMGeneratorData *data, Node *node)
@@ -346,21 +348,35 @@ static void generate_call_op(struct ASMGeneratorData *data, Node *node)
     assert(node);
     assert(node->type == DT_OP && node->data == (int)NODE_CALL);
 
-    if (CURR_FUNC_HAS_ARGS)
-        EMIT_PUSH("[%d]", "save function arg %s to stack for recursion working\n",
-                  data->curr_func_arg_id,
-                  NAME(data->curr_func_arg_id));
+    int args_count = 0;
+    push_func_arg(data, node->right, &args_count);
 
-    if (node->right) // если есть аргумент пушим его в стэк
-        generate_op(data, node->right);
+    EMIT_PUSH_FRAME();
+
+    for (size_t i = (size_t)args_count; i > 0; i--)
+    {
+        EMIT_PUSH_ARG(i - 1);
+    }
 
     EMIT_CALL();
 
-    if (CURR_FUNC_HAS_ARGS)
-        EMIT_POP("[%d]", "popping saved function arg %s\n", data->curr_func_arg_id,
-                 NAME(data->curr_func_arg_id));
-
+    EMIT_POP_FRAME();
     EMIT_PUSH("AX", "");
+}
+
+void push_func_arg(struct ASMGeneratorData *data, Node *node, int *args_count)
+{
+    assert(data);
+
+    if (!node)
+        return;
+
+    assert(node->type == DT_STMT && node->data == (int)NODE_FUNC_ARG);
+
+    (*args_count)++;
+
+    generate_op(data, node->left);
+    push_func_arg(data, node->right, args_count);
 }
 
 #pragma GCC diagnostic pop

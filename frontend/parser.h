@@ -9,6 +9,7 @@ enum StatementNodes
     NODE_STATEMENT,
     NODE_FUNC_STATEMENT,
     NODE_FUNC_HEADER,
+    NODE_FUNC_FRAME_INFO,
     NODE_FUNC_ARG,
 };
 
@@ -16,6 +17,7 @@ static const char *STR_STATEMENT_NODES[] = {
     "STMT",
     "FUNC_STMT",
     "FUNC_HEADER",
+    "FUNC_FRAME_INFO",
     "FUNC_ARG",
 };
 
@@ -73,6 +75,7 @@ struct ParserData
     struct NamesTable *names_table;
     struct SymbolTable *symbol_table;
     size_t index;
+    size_t curr_func_frame_size;
     int last_loop_id; // 0 - вне цикла
     int next_if_id;
     int next_loop_id; // поэтому здесь начинается с 1

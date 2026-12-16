@@ -41,6 +41,11 @@ Node *copy_node(Node *node)
     return make_new_unique_node(node->type, node->data, node->unique_id, copy_node(node->left), copy_node(node->right));
 }
 
+Node *make_number_node(int num)
+{
+    return make_new_node(DT_NUM, num, NULL, NULL);
+}
+
 size_t count_tree_size(struct BinTree *tree)
 {
     assert(tree);

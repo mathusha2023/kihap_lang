@@ -1,53 +1,45 @@
-CALL :func2 ; CALL main func
+CALL :func1 ; CALL main func
 HLT ; End programm
                                                     
 
 :func0 ; фиба
 
-    POP [1] ; func variable боец
     
-    ; Starts 0 IF block
-    
-    ; Left Condition
-    PUSH [1] ; боец
-    
-    ; Right Condition
-    PUSH 0
-    
-    JB :if0
-    JMP :endif0
-    
-    ; IF 0 block body
-    :if0
-        
-        PUSH -1
-        POP AX
-        RET  ; function фиба
-        
-    ; IF 0 block body end
-    
-    :endif0
-    
-    ; End 0 IF block
-
+    ; Pushing op IF
     
     ; Starts 1 IF block
     
     ; Left Condition
-    PUSH [1] ; боец
+    
+    ; Pushing variable боец...
+    PUSH DX ; Base offset
+    PUSH 0 ; Var боец offset
+    ADD
+    POP CX
+    PUSH [CX] ; боец
+    
     
     ; Right Condition
+    
+    ; Pushing number 0...
     PUSH 0
     
-    JE :if1
+    
+    JB :if1
     JMP :endif1
     
     ; IF 1 block body
     :if1
         
-        PUSH 0
+        ; Pushing op RET
+        
+        
+        ; Pushing number -1...
+        PUSH -1
+        
         POP AX
         RET  ; function фиба
+        
         
     ; IF 1 block body end
     
@@ -56,23 +48,39 @@ HLT ; End programm
     ; End 1 IF block
 
     
+    
+    ; Pushing op IF
+    
     ; Starts 2 IF block
     
     ; Left Condition
-    PUSH [1] ; боец
+    
+    ; Pushing variable боец...
+    PUSH DX ; Base offset
+    PUSH 0 ; Var боец offset
+    ADD
+    POP CX
+    PUSH [CX] ; боец
+    
     
     ; Right Condition
-    PUSH 3
     
-    JB :if2
+    ; Pushing number 0...
+    PUSH 0
+    
+    
+    JE :if2
     JMP :endif2
     
     ; IF 2 block body
     :if2
         
-        PUSH 1
+        ; Pushing op RET
+        
+        PUSH 0 ; default func фиба return value
         POP AX
         RET  ; function фиба
+        
         
     ; IF 2 block body end
     
@@ -81,41 +89,178 @@ HLT ; End programm
     ; End 2 IF block
 
     
-    PUSH [1] ; save function arg боец to stack for recursion working
-
-    PUSH [1] ; боец
-    PUSH 1
-    SUB
-    CALL :func0 ; фиба
-    POP [1] ; popping saved function arg боец
-
-    PUSH AX
-    PUSH [1] ; save function arg боец to stack for recursion working
-
-    PUSH [1] ; боец
-    PUSH 2
-    SUB
-    CALL :func0 ; фиба
-    POP [1] ; popping saved function arg боец
-
-    PUSH AX
+    
+    ; Pushing op IF
+    
+    ; Starts 3 IF block
+    
+    ; Left Condition
+    
+    ; Pushing variable боец...
+    PUSH DX ; Base offset
+    PUSH 0 ; Var боец offset
     ADD
+    POP CX
+    PUSH [CX] ; боец
+    
+    
+    ; Right Condition
+    
+    ; Pushing number 3...
+    PUSH 3
+    
+    
+    JB :if3
+    JMP :endif3
+    
+    ; IF 3 block body
+    :if3
+        
+        ; Pushing op RET
+        
+        
+        ; Pushing number 1...
+        PUSH 1
+        
+        POP AX
+        RET  ; function фиба
+        
+        
+    ; IF 3 block body end
+    
+    :endif3
+    
+    ; End 3 IF block
+
+    
+    
+    ; Pushing op RET
+    
+    
+    ; Pushing op +
+    
+    ; Pushing op CALL
+    
+    ; Pushing op -
+    
+    ; Pushing variable боец...
+    PUSH DX ; Base offset
+    PUSH 0 ; Var боец offset
+    ADD
+    POP CX
+    PUSH [CX] ; боец
+    
+    
+    ; Pushing number 1...
+    PUSH 1
+    
+    SUB
+    
+    PUSH DX
+    PUSH 1 ; func frame size
+    ADD
+    POP DX ; Move DX to the start of new frame
+    PUSH DX
+    PUSH 0
+    ADD
+    POP CX
+    POP [CX]
+    CALL :func0 ; фиба
+    PUSH DX
+    PUSH 1 ; func frame size
+    SUB
+    POP DX ; Move DX to the start of prev frame
+    PUSH AX
+    
+    
+    ; Pushing op CALL
+    
+    ; Pushing op -
+    
+    ; Pushing variable боец...
+    PUSH DX ; Base offset
+    PUSH 0 ; Var боец offset
+    ADD
+    POP CX
+    PUSH [CX] ; боец
+    
+    
+    ; Pushing number 2...
+    PUSH 2
+    
+    SUB
+    
+    PUSH DX
+    PUSH 1 ; func frame size
+    ADD
+    POP DX ; Move DX to the start of new frame
+    PUSH DX
+    PUSH 0
+    ADD
+    POP CX
+    POP [CX]
+    CALL :func0 ; фиба
+    PUSH DX
+    PUSH 1 ; func frame size
+    SUB
+    POP DX ; Move DX to the start of prev frame
+    PUSH AX
+    
+    ADD
+    
     POP AX
     RET  ; function фиба
+    
     
     
     PUSH 0 ; func фиба auto-ret with default value 0
     POP AX ; func фиба auto-ret with default value 0
     RET  ; func фиба auto-ret with default value 0
     
-:func2 ; корё
+:func1 ; корё
 
+    
+    ; Pushing op VAR
+    
+    ; Pushing op INPUT
     IN
-    POP [3] ; леха
-    PUSH [3] ; леха
+    
+    PUSH DX ; Base offset
+    PUSH 0 ; Var леха offset
+    ADD
+    POP CX
+    POP [CX] ; леха
+    
+    
+    ; Pushing op OUTPUT
+    
+    ; Pushing op CALL
+    
+    ; Pushing variable леха...
+    PUSH DX ; Base offset
+    PUSH 0 ; Var леха offset
+    ADD
+    POP CX
+    PUSH [CX] ; леха
+    
+    PUSH DX
+    PUSH 1 ; func frame size
+    ADD
+    POP DX ; Move DX to the start of new frame
+    PUSH DX
+    PUSH 0
+    ADD
+    POP CX
+    POP [CX]
     CALL :func0 ; фиба
+    PUSH DX
+    PUSH 1 ; func frame size
+    SUB
+    POP DX ; Move DX to the start of prev frame
     PUSH AX
+    
     OUT
+    
     
     PUSH 0 ; func корё auto-ret with default value 0
     POP AX ; func корё auto-ret with default value 0

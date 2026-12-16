@@ -1,0 +1,662 @@
+CALL :func2 ; CALL main func
+HLT ; End programm
+                                                    
+
+:func0 ; поединок-на-улице
+
+    
+    ; Pushing op IF
+    
+    ; Starts 1 IF block
+    
+    ; Left Condition
+    
+    ; Pushing variable борис...
+    PUSH DX ; Base offset
+    PUSH 0 ; Var борис offset
+    ADD
+    POP CX
+    PUSH [CX] ; борис
+    
+    
+    ; Right Condition
+    
+    ; Pushing number 0...
+    PUSH 0
+    
+    
+    JE :if1
+    JMP :endif1
+    
+    ; IF 1 block body
+    :if1
+        
+        ; Pushing op IF
+        
+        ; Starts 2 IF block
+        
+        ; Left Condition
+        
+        ; Pushing variable сергей...
+        PUSH DX ; Base offset
+        PUSH 1 ; Var сергей offset
+        ADD
+        POP CX
+        PUSH [CX] ; сергей
+        
+        
+        ; Right Condition
+        
+        ; Pushing number 0...
+        PUSH 0
+        
+        
+        JE :if2
+        ; ELSE 2 block body
+            
+            ; Pushing op OUTPUT
+            
+            ; Pushing number 0...
+            PUSH 0
+            
+            OUT
+            
+        ; ELSE 2 block body end
+
+        JMP :endif2
+        
+        ; IF 2 block body
+        :if2
+            
+            ; Pushing op OUTPUT
+            
+            ; Pushing number 9999...
+            PUSH 9999
+            
+            OUT
+            
+        ; IF 2 block body end
+        
+        :endif2
+        
+        ; End 2 IF block
+
+        
+        
+        ; Pushing op RET
+        
+        PUSH 0 ; default func поединок-на-улице return value
+        POP AX
+        RET  ; function поединок-на-улице
+        
+        
+    ; IF 1 block body end
+    
+    :endif1
+    
+    ; End 1 IF block
+
+    
+    
+    ; Pushing op OUTPUT
+    
+    ; Pushing number 1...
+    PUSH 1
+    
+    OUT
+    
+    
+    ; Pushing op OUTPUT
+    
+    ; Pushing op /
+    
+    ; Pushing op *
+    
+    ; Pushing number -1...
+    PUSH -1
+    
+    
+    ; Pushing variable сергей...
+    PUSH DX ; Base offset
+    PUSH 1 ; Var сергей offset
+    ADD
+    POP CX
+    PUSH [CX] ; сергей
+    
+    MUL
+    
+    
+    ; Pushing variable борис...
+    PUSH DX ; Base offset
+    PUSH 0 ; Var борис offset
+    ADD
+    POP CX
+    PUSH [CX] ; борис
+    
+    DIV
+    
+    OUT
+    
+    
+    PUSH 0 ; func поединок-на-улице auto-ret with default value 0
+    POP AX ; func поединок-на-улице auto-ret with default value 0
+    RET  ; func поединок-на-улице auto-ret with default value 0
+    
+:func1 ; постелить-додянг
+
+    
+    ; Pushing op RET
+    
+    
+    ; Pushing op -
+    
+    ; Pushing op *
+    
+    ; Pushing variable борис...
+    PUSH DX ; Base offset
+    PUSH 1 ; Var борис offset
+    ADD
+    POP CX
+    PUSH [CX] ; борис
+    
+    
+    ; Pushing variable борис...
+    PUSH DX ; Base offset
+    PUSH 1 ; Var борис offset
+    ADD
+    POP CX
+    PUSH [CX] ; борис
+    
+    MUL
+    
+    
+    ; Pushing op *
+    
+    ; Pushing op *
+    
+    ; Pushing number 4...
+    PUSH 4
+    
+    
+    ; Pushing variable алекс...
+    PUSH DX ; Base offset
+    PUSH 0 ; Var алекс offset
+    ADD
+    POP CX
+    PUSH [CX] ; алекс
+    
+    MUL
+    
+    
+    ; Pushing variable судья...
+    PUSH DX ; Base offset
+    PUSH 2 ; Var судья offset
+    ADD
+    POP CX
+    PUSH [CX] ; судья
+    
+    MUL
+    
+    SUB
+    
+    POP AX
+    RET  ; function постелить-додянг
+    
+    
+    
+    PUSH 0 ; func постелить-додянг auto-ret with default value 0
+    POP AX ; func постелить-додянг auto-ret with default value 0
+    RET  ; func постелить-додянг auto-ret with default value 0
+    
+:func2 ; корё
+
+    
+    ; Pushing op VAR
+    
+    ; Pushing op INPUT
+    IN
+    
+    PUSH DX ; Base offset
+    PUSH 0 ; Var алекс offset
+    ADD
+    POP CX
+    POP [CX] ; алекс
+    
+    
+    ; Pushing op VAR
+    
+    ; Pushing op INPUT
+    IN
+    
+    PUSH DX ; Base offset
+    PUSH 1 ; Var борис offset
+    ADD
+    POP CX
+    POP [CX] ; борис
+    
+    
+    ; Pushing op VAR
+    
+    ; Pushing op INPUT
+    IN
+    
+    PUSH DX ; Base offset
+    PUSH 2 ; Var судья offset
+    ADD
+    POP CX
+    POP [CX] ; судья
+    
+    
+    ; Pushing op IF
+    
+    ; Starts 3 IF block
+    
+    ; Left Condition
+    
+    ; Pushing variable алекс...
+    PUSH DX ; Base offset
+    PUSH 0 ; Var алекс offset
+    ADD
+    POP CX
+    PUSH [CX] ; алекс
+    
+    
+    ; Right Condition
+    
+    ; Pushing number 0...
+    PUSH 0
+    
+    
+    JE :if3
+    JMP :endif3
+    
+    ; IF 3 block body
+    :if3
+        
+        ; Pushing op RET
+        
+        
+        ; Pushing op CALL
+        
+        ; Pushing variable борис...
+        PUSH DX ; Base offset
+        PUSH 1 ; Var борис offset
+        ADD
+        POP CX
+        PUSH [CX] ; борис
+        
+        
+        ; Pushing variable судья...
+        PUSH DX ; Base offset
+        PUSH 2 ; Var судья offset
+        ADD
+        POP CX
+        PUSH [CX] ; судья
+        
+        PUSH DX
+        PUSH 5 ; func frame size
+        ADD
+        POP DX ; Move DX to the start of new frame
+        PUSH DX
+        PUSH 1
+        ADD
+        POP CX
+        POP [CX]
+        PUSH DX
+        PUSH 0
+        ADD
+        POP CX
+        POP [CX]
+        CALL :func0 ; поединок-на-улице
+        PUSH DX
+        PUSH 5 ; func frame size
+        SUB
+        POP DX ; Move DX to the start of prev frame
+        PUSH AX
+        
+        POP AX
+        RET  ; function корё
+        
+        
+    ; IF 3 block body end
+    
+    :endif3
+    
+    ; End 3 IF block
+
+    
+    
+    ; Pushing op VAR
+    
+    ; Pushing op CALL
+    
+    ; Pushing variable алекс...
+    PUSH DX ; Base offset
+    PUSH 0 ; Var алекс offset
+    ADD
+    POP CX
+    PUSH [CX] ; алекс
+    
+    
+    ; Pushing variable борис...
+    PUSH DX ; Base offset
+    PUSH 1 ; Var борис offset
+    ADD
+    POP CX
+    PUSH [CX] ; борис
+    
+    
+    ; Pushing variable судья...
+    PUSH DX ; Base offset
+    PUSH 2 ; Var судья offset
+    ADD
+    POP CX
+    PUSH [CX] ; судья
+    
+    PUSH DX
+    PUSH 5 ; func frame size
+    ADD
+    POP DX ; Move DX to the start of new frame
+    PUSH DX
+    PUSH 2
+    ADD
+    POP CX
+    POP [CX]
+    PUSH DX
+    PUSH 1
+    ADD
+    POP CX
+    POP [CX]
+    PUSH DX
+    PUSH 0
+    ADD
+    POP CX
+    POP [CX]
+    CALL :func1 ; постелить-додянг
+    PUSH DX
+    PUSH 5 ; func frame size
+    SUB
+    POP DX ; Move DX to the start of prev frame
+    PUSH AX
+    
+    PUSH DX ; Base offset
+    PUSH 3 ; Var додянг offset
+    ADD
+    POP CX
+    POP [CX] ; додянг
+    
+    
+    ; Pushing op IF
+    
+    ; Starts 4 IF block
+    
+    ; Left Condition
+    
+    ; Pushing variable додянг...
+    PUSH DX ; Base offset
+    PUSH 3 ; Var додянг offset
+    ADD
+    POP CX
+    PUSH [CX] ; додянг
+    
+    
+    ; Right Condition
+    
+    ; Pushing number 0...
+    PUSH 0
+    
+    
+    JB :if4
+    JMP :endif4
+    
+    ; IF 4 block body
+    :if4
+        
+        ; Pushing op OUTPUT
+        
+        ; Pushing number 0...
+        PUSH 0
+        
+        OUT
+        
+        
+        ; Pushing op RET
+        
+        PUSH 0 ; default func корё return value
+        POP AX
+        RET  ; function корё
+        
+        
+    ; IF 4 block body end
+    
+    :endif4
+    
+    ; End 4 IF block
+
+    
+    
+    ; Pushing op IF
+    
+    ; Starts 5 IF block
+    
+    ; Left Condition
+    
+    ; Pushing variable додянг...
+    PUSH DX ; Base offset
+    PUSH 3 ; Var додянг offset
+    ADD
+    POP CX
+    PUSH [CX] ; додянг
+    
+    
+    ; Right Condition
+    
+    ; Pushing number 0...
+    PUSH 0
+    
+    
+    JE :if5
+    JMP :endif5
+    
+    ; IF 5 block body
+    :if5
+        
+        ; Pushing op OUTPUT
+        
+        ; Pushing number 1...
+        PUSH 1
+        
+        OUT
+        
+        
+        ; Pushing op OUTPUT
+        
+        ; Pushing op /
+        
+        ; Pushing op *
+        
+        ; Pushing number -1...
+        PUSH -1
+        
+        
+        ; Pushing variable борис...
+        PUSH DX ; Base offset
+        PUSH 1 ; Var борис offset
+        ADD
+        POP CX
+        PUSH [CX] ; борис
+        
+        MUL
+        
+        
+        ; Pushing op *
+        
+        ; Pushing number 2...
+        PUSH 2
+        
+        
+        ; Pushing variable алекс...
+        PUSH DX ; Base offset
+        PUSH 0 ; Var алекс offset
+        ADD
+        POP CX
+        PUSH [CX] ; алекс
+        
+        MUL
+        
+        DIV
+        
+        OUT
+        
+        
+        ; Pushing op RET
+        
+        PUSH 0 ; default func корё return value
+        POP AX
+        RET  ; function корё
+        
+        
+    ; IF 5 block body end
+    
+    :endif5
+    
+    ; End 5 IF block
+
+    
+    
+    ; Pushing op VAR
+    
+    ; Pushing op SQRT
+    
+    ; Pushing variable додянг...
+    PUSH DX ; Base offset
+    PUSH 3 ; Var додянг offset
+    ADD
+    POP CX
+    PUSH [CX] ; додянг
+    
+    SQRT
+    
+    PUSH DX ; Base offset
+    PUSH 4 ; Var додянг2д offset
+    ADD
+    POP CX
+    POP [CX] ; додянг2д
+    
+    
+    ; Pushing op OUTPUT
+    
+    ; Pushing number 2...
+    PUSH 2
+    
+    OUT
+    
+    
+    ; Pushing op OUTPUT
+    
+    ; Pushing op /
+    
+    ; Pushing op -
+    
+    ; Pushing op *
+    
+    ; Pushing number -1...
+    PUSH -1
+    
+    
+    ; Pushing variable борис...
+    PUSH DX ; Base offset
+    PUSH 1 ; Var борис offset
+    ADD
+    POP CX
+    PUSH [CX] ; борис
+    
+    MUL
+    
+    
+    ; Pushing variable додянг2д...
+    PUSH DX ; Base offset
+    PUSH 4 ; Var додянг2д offset
+    ADD
+    POP CX
+    PUSH [CX] ; додянг2д
+    
+    SUB
+    
+    
+    ; Pushing op *
+    
+    ; Pushing number 2...
+    PUSH 2
+    
+    
+    ; Pushing variable алекс...
+    PUSH DX ; Base offset
+    PUSH 0 ; Var алекс offset
+    ADD
+    POP CX
+    PUSH [CX] ; алекс
+    
+    MUL
+    
+    DIV
+    
+    OUT
+    
+    
+    ; Pushing op OUTPUT
+    
+    ; Pushing op /
+    
+    ; Pushing op +
+    
+    ; Pushing op *
+    
+    ; Pushing number -1...
+    PUSH -1
+    
+    
+    ; Pushing variable борис...
+    PUSH DX ; Base offset
+    PUSH 1 ; Var борис offset
+    ADD
+    POP CX
+    PUSH [CX] ; борис
+    
+    MUL
+    
+    
+    ; Pushing variable додянг2д...
+    PUSH DX ; Base offset
+    PUSH 4 ; Var додянг2д offset
+    ADD
+    POP CX
+    PUSH [CX] ; додянг2д
+    
+    ADD
+    
+    
+    ; Pushing op *
+    
+    ; Pushing number 2...
+    PUSH 2
+    
+    
+    ; Pushing variable алекс...
+    PUSH DX ; Base offset
+    PUSH 0 ; Var алекс offset
+    ADD
+    POP CX
+    PUSH [CX] ; алекс
+    
+    MUL
+    
+    DIV
+    
+    OUT
+    
+    
+    PUSH 0 ; func корё auto-ret with default value 0
+    POP AX ; func корё auto-ret with default value 0
+    RET  ; func корё auto-ret with default value 0
+    
