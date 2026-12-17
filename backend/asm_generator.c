@@ -213,10 +213,12 @@ void generate_op(struct ASMGeneratorData *data, Node *node)
         }
         break;
     }
-    case DT_ERROR:
     case DT_STMT:
+        generate_block_body(data, node);
+        break;
+    case DT_ERROR:
     default:
-        LOG("AAKJLHKJHD POLNAYA ZHOPA CHTOOOOOO");
+        LOG("AAKJLHKJHD POLNAYA ZHOPA lksfjnlk");
         return;
     }
 
