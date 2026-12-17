@@ -3,6 +3,7 @@
 #include <assert.h>
 #include "log.h"
 #include "bin_tree.h"
+#include "generator_dsl.h"
 
 int generate_tkd_file(const char *tkd_file_name, struct BinTree *ast, struct NamesTable *names_table)
 {
@@ -54,12 +55,12 @@ void generate_func_code(struct CodeGeneratorData *data, Node *node)
 
     Node *header = node->left;
 
-    fprintf(data->file, "%s %s %s ", get_output_str_operator((enum OperatorNodes)node->data),
-            get_name_by_id(data->names_table, header->left->data).name, FUNC_ARGS);
+    EMIT_FUNC_HEAD();
     generate_func_params(data, header->right->right);
-    fprintf(data->file, "\n");
+    NEW_LINE();
 
     generate_block_body(data, node->right);
+    NEW_LINE();
 }
 
 void generate_func_params(struct CodeGeneratorData *data, Node *node)
@@ -68,7 +69,7 @@ void generate_func_params(struct CodeGeneratorData *data, Node *node)
     if (!node)
         return;
 
-    fprintf(data->file, "%s%c ", get_name_by_id(data->names_table, node->left->data).name, ARGS_DEVIDER);
+    EMIT_FUNC_PARAM();
     generate_func_params(data, node->right);
 }
 
@@ -77,12 +78,9 @@ void generate_block_body(struct CodeGeneratorData *data, Node *node)
     assert(data);
     assert(node);
 
-    LOG("TYPE = %s", tree_get_str_node_data_type(node->type));
-    LOG("DATA = %s", get_str_statement_node((enum StatementNodes)node->data));
-
     assert(node->type == DT_STMT && node->data == (int)NODE_STATEMENT);
 
-    fprintf(data->file, "%s\n", START_BLOCK);
+    EMIT_START_BLOCK();
     data->depth++;
     while (node)
     {
@@ -90,7 +88,7 @@ void generate_block_body(struct CodeGeneratorData *data, Node *node)
         node = node->right;
     }
     data->depth--;
-    fprintf(data->file, "%s\n", END_BLOCK);
+    EMIT_END_BLOCK();
 }
 
 void generate_op(struct CodeGeneratorData *data, Node *node)
@@ -103,12 +101,12 @@ void generate_op(struct CodeGeneratorData *data, Node *node)
     {
     case DT_NUM:
         if (node->data <= 0 || node->data > (int)NUMBERS_COUNT)
-            fprintf(data->file, " %d ", node->data);
+            EMIT_NUMBER();
         else
-            fprintf(data->file, " %s ", OUTPUT_STR_NUMBERS[node->data - 1]);
+            EMIT_STR_NUMBER();
         break;
     case DT_ID:
-        fprintf(data->file, " %s ", get_name_by_id(data->names_table, node->data).name);
+        EMIT_ID();
         break;
     case DT_OP:
     {
@@ -117,46 +115,30 @@ void generate_op(struct CodeGeneratorData *data, Node *node)
         switch ((enum OperatorNodes)node->data)
         {
         case NODE_VAR:
-            fprintf(data->file, "%s %s", str_op, get_name_by_id(data->names_table, node->left->data).name);
-            if (node->right)
-            {
-                fprintf(data->file, " %s ", get_output_str_operator(NODE_ASSIGNATION));
-                generate_op(data, node->right);
-            }
-            fprintf(data->file, "%c\n", DEVIDER);
+            EMIT_VAR();
             break;
 
         case NODE_ASSIGNATION:
-            fprintf(data->file, "%s %s ", get_name_by_id(data->names_table, node->left->data).name, str_op);
-            generate_op(data, node->right);
-            fprintf(data->file, "%c\n", DEVIDER);
+            EMIT_ASSIGNATION();
             break;
 
         case NODE_ADD:
         case NODE_SUB:
         case NODE_MUL:
         case NODE_DIV:
-            fprintf(data->file, "%c", LEFT_BRACKET);
-            generate_op(data, node->left);
-            fprintf(data->file, " %s ", str_op);
-            generate_op(data, node->right);
-            fprintf(data->file, "%c", RIGHT_BRACKET);
+            EMIT_ARITHMETIC();
             break;
 
         case NODE_SQRT:
-            fprintf(data->file, " %s%c", str_op, LEFT_BRACKET);
-            generate_op(data, node->left);
-            fprintf(data->file, "%c", RIGHT_BRACKET);
+            EMIT_UNARY_OP();
             break;
 
         case NODE_INPUT:
-            fprintf(data->file, " %s ", str_op);
+            EMIT_INPUT();
             break;
 
         case NODE_OUTPUT:
-            fprintf(data->file, "%s ", str_op);
-            generate_op(data, node->left);
-            fprintf(data->file, "%c\n", DEVIDER);
+            EMIT_OUTPUT();
             break;
 
         case NODE_IF:
@@ -168,18 +150,15 @@ void generate_op(struct CodeGeneratorData *data, Node *node)
             break;
 
         case NODE_BREAK:
-            fprintf(data->file, "%s%c\n", str_op, DEVIDER);
+            EMIT_BREAK();
             break;
 
         case NODE_RET:
-            fprintf(data->file, "%s ", str_op);
-            if (node->left)
-                generate_op(data, node->left);
-            fprintf(data->file, "%c\n", DEVIDER);
+            EMIT_RET();
             break;
 
         case NODE_CALL:
-            generate_call_op(data, node);
+            EMIT_CALL();
             break;
 
         default:
@@ -204,13 +183,8 @@ void generate_if_op(struct CodeGeneratorData *data, Node *node)
 
     Node *cond_node = node->left;
 
-    fprintf(data->file, "%s %c", get_output_str_operator(NODE_IF), LEFT_BRACKET);
-
-    generate_op(data, cond_node->left);
-    fprintf(data->file, " %s ", get_output_str_operator((enum OperatorNodes)cond_node->data));
-    generate_op(data, cond_node->right);
-
-    fprintf(data->file, "%c\n", RIGHT_BRACKET);
+    EMIT_IF_OP();
+    EMIT_CONDITION_BLOCK();
 
     Node *if_else_node = node->right;
 
@@ -218,7 +192,7 @@ void generate_if_op(struct CodeGeneratorData *data, Node *node)
 
     if (if_else_node->right)
     {
-        fprintf(data->file, "%s\n", get_output_str_operator(NODE_IF_ELSE));
+        EMIT_ELSE_OP();
         generate_block_body(data, if_else_node->right);
     }
 }
@@ -231,27 +205,10 @@ void generate_while_op(struct CodeGeneratorData *data, Node *node)
 
     Node *cond_node = node->left;
 
-    fprintf(data->file, "%s %c", get_output_str_operator(NODE_WHILE), LEFT_BRACKET);
-
-    generate_op(data, cond_node->left);
-    fprintf(data->file, " %s ", get_output_str_operator((enum OperatorNodes)cond_node->data));
-    generate_op(data, cond_node->right);
-
-    fprintf(data->file, "%c\n", RIGHT_BRACKET);
+    EMIT_WHILE_OP();
+    EMIT_CONDITION_BLOCK();
 
     generate_block_body(data, node->right);
-}
-
-void generate_call_op(struct CodeGeneratorData *data, Node *node)
-{
-    assert(data);
-    assert(node);
-    assert(node->type == DT_OP && node->data == (int)NODE_CALL);
-
-    fprintf(data->file, "%c%s %s %s ", LEFT_BRACKET, get_output_str_operator(NODE_CALL),
-            get_name_by_id(data->names_table, node->left->data).name, FUNC_ARGS);
-    generate_func_args(data, node->right);
-    fprintf(data->file, "%c\n", RIGHT_BRACKET);
 }
 
 void generate_func_args(struct CodeGeneratorData *data, Node *node)
@@ -260,8 +217,7 @@ void generate_func_args(struct CodeGeneratorData *data, Node *node)
     if (!node)
         return;
 
-    generate_op(data, node->left);
-    fprintf(data->file, "%c ", ARGS_DEVIDER);
+    EMIT_FUNC_ARG();
     generate_func_args(data, node->right);
 }
 

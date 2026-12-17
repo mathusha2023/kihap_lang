@@ -5,29 +5,6 @@
 #include "bin_tree.h"
 #include "ast_reader.h"
 
-/*
-    NODE_VAR,
-    NODE_ASSIGNATION,
-    NODE_ADD,
-    NODE_SUB,
-    NODE_MUL,
-    NODE_DIV,
-    NODE_SQRT,
-    NODE_GT,
-    NODE_LT,
-    NODE_EQ,
-    NODE_NEQ,
-    NODE_IF,
-    NODE_IF_ELSE,
-    NODE_WHILE,
-    NODE_BREAK,
-    NODE_FUNC,
-    NODE_RET,
-    NODE_CALL,
-    NODE_INPUT,
-    NODE_OUTPUT,
-*/
-
 static const char *OUTPUT_STR_OPERATORS[] = {
     "сурёнсэн",
     "соги",
