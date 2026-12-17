@@ -38,7 +38,7 @@ int run_compiler_backend(const char *input_filename, const char *output_filename
     FLOG("TREE DUMP BEFORE OPTIMIZATIO");
     tree_dump(&tree, &names_table);
 
-    tree.root = fold_consts(ast);
+    tree.root = optimize_node(ast);
     tree.n_nodes = count_nodes(tree.root);
 
     FLOG("TREE DUMP AFTER OPTIMIZATIO");

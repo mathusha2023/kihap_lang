@@ -5,12 +5,21 @@
 #include "bin_tree.h"
 
 static int get_perfect_sqrt(int x);
+static int is_number(Node *node);
 static int is_math_op(Node *node);
+static int is_add(Node *node);
+static int is_mul(Node *node);
 static int is_leaf(Node *node);
 static int are_leafs_numbers(Node *node_left, Node *node_right);
 static int is_zero(Node *node);
 static int is_one(Node *node);
 static int is_call(Node *node);
+
+Node *optimize_node(Node *node)
+{
+    assert(node);
+    return fold_consts(node);
+}
 
 Node *fold_consts(Node *node)
 {
@@ -137,11 +146,31 @@ static int are_leafs_numbers(Node *node_left, Node *node_right)
     return node_left && node_left->type == DT_NUM && node_right->type == DT_NUM;
 }
 
+static int is_add(Node *node)
+{
+    if (!node)
+        return 0;
+    return node->type == DT_OP && node->data == (int)NODE_ADD;
+}
+
+static int is_mult(Node *node)
+{
+    if (!node)
+        return 0;
+    return node->type == DT_OP && node->data == (int)NODE_MUL;
+}
+
+static int is_number(Node *node)
+{
+    assert(node);
+    return node->type == DT_NUM;
+}
+
 static int is_zero(Node *node)
 {
     assert(node);
 
-    if (node->type != DT_NUM)
+    if (!is_number(node))
         return 0;
 
     return node->data == 0;
@@ -151,7 +180,7 @@ static int is_one(Node *node)
 {
     assert(node);
 
-    if (node->type != DT_NUM)
+    if (!is_number(node))
         return 0;
 
     return node->data == 1;
