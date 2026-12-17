@@ -1,10 +1,13 @@
 *.dsym
 log
+.DS_Store
 .VSCodeCounter
 .vscode
 frontend/frontend
 backend/backend
+reversed_frontend/reversed_frontend
 input.tkd
+generated.tkd
 output.ast
 assembler.txt
 assembler/
