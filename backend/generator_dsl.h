@@ -25,6 +25,13 @@ const int BLOCK_OFFSET = 4;
 #define EMIT_POP(arg, comment, ...) emit_pop(data, arg, comment, ##__VA_ARGS__)
 #define EMIT_RET(arg, comment, ...) emit_ret(data, arg, comment, ##__VA_ARGS__)
 
+#define EMIT_AUTO_RET()                                                                     \
+    {                                                                                       \
+        EMIT_PUSH("0", "func %s auto-ret with default value 0", data->curr_func_name.name); \
+        EMIT_POP("AX", "func %s auto-ret with default value 0", data->curr_func_name.name); \
+        EMIT_RET("", "func %s auto-ret with default value 0", data->curr_func_name.name);   \
+    }
+
 #define EMIT_ADD() EMIT_MSG("ADD")
 #define EMIT_SUB() EMIT_MSG("SUB")
 #define EMIT_MUL() EMIT_MSG("MUL")

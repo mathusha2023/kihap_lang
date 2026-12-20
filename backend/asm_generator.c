@@ -93,9 +93,7 @@ int generate_func_asm(struct ASMGeneratorData *data, Node *node)
     data->depth++; // увеличение для базового ретерна на том же уровне что и тело функции
 
     BLANK_LINE();
-    EMIT_PUSH("0", "func %s auto-ret with default value 0", data->curr_func_name.name);
-    EMIT_POP("AX", "func %s auto-ret with default value 0", data->curr_func_name.name);
-    EMIT_RET("", "func %s auto-ret with default value 0", data->curr_func_name.name);
+    EMIT_AUTO_RET();
     BLANK_LINE();
 
     data->depth--;
